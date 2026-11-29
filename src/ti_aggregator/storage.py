@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
-from ti_aggregator.models import FreshnessStat, Indicator
+from ti_aggregator.models import Article, FreshnessStat, Indicator
 
 
 _SCHEMA = """
@@ -31,6 +31,23 @@ CREATE TABLE IF NOT EXISTS indicators (
 CREATE INDEX IF NOT EXISTS idx_indicators_type ON indicators(type);
 CREATE INDEX IF NOT EXISTS idx_indicators_source ON indicators(source_feed);
 CREATE INDEX IF NOT EXISTS idx_indicators_last_seen ON indicators(last_seen);
+
+CREATE TABLE IF NOT EXISTS articles (
+    dedup_key TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    source TEXT NOT NULL,
+    url TEXT,
+    published TEXT,
+    text TEXT,
+    cves TEXT DEFAULT '[]',
+    section TEXT DEFAULT 'normal',
+    relevance_score INTEGER DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_articles_published ON articles(published);
+CREATE INDEX IF NOT EXISTS idx_articles_section ON articles(section);
+CREATE INDEX IF NOT EXISTS idx_articles_source ON articles(source);
 """
 
 
@@ -216,6 +233,95 @@ class IndicatorStore:
             "SELECT COUNT(DISTINCT type || ':' || value) FROM indicators"
         ).fetchone()
         return row[0] if row else 0
+
+    def upsert_article(self, article: Article) -> None:
+        """Insert or update an article."""
+        now = datetime.now(timezone.utc).isoformat()
+        cves_json = json.dumps(article.cves)
+
+        self._conn.execute(
+            "INSERT OR REPLACE INTO articles "
+            "(dedup_key, title, source, url, published, text, cves, section, "
+            "relevance_score, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                article.dedup_key,
+                article.title,
+                article.source,
+                article.url,
+                article.published.isoformat() if article.published else None,
+                article.text,
+                cves_json,
+                article.section,
+                article.relevance_score,
+                now,
+            ),
+        )
+        self._conn.commit()
+
+    def get_articles(
+        self,
+        section: Optional[str] = None,
+        source: Optional[str] = None,
+        since: Optional[datetime] = None,
+        until: Optional[datetime] = None,
+    ) -> list[Article]:
+        """Query articles with optional filters."""
+        query = (
+            "SELECT dedup_key, title, source, url, published, text, cves, "
+            "section, relevance_score FROM articles WHERE 1=1"
+        )
+        params: list = []
+
+        if section:
+            query += " AND section = ?"
+            params.append(section)
+        if source:
+            query += " AND source = ?"
+            params.append(source)
+        if since:
+            query += " AND published >= ?"
+            params.append(since.isoformat())
+        if until:
+            query += " AND published <= ?"
+            params.append(until.isoformat())
+
+        query += " ORDER BY relevance_score DESC, published DESC"
+        rows = self._conn.execute(query, params).fetchall()
+
+        articles = []
+        for row in rows:
+            cves = json.loads(row[6]) if row[6] else []
+            published = datetime.fromisoformat(row[4]) if row[4] else None
+            articles.append(Article(
+                dedup_key=row[0],
+                title=row[1],
+                source=row[2],
+                url=row[3] or "",
+                published=published,
+                text=row[5] or "",
+                cves=cves,
+                section=row[7],
+                relevance_score=row[8],
+            ))
+        return articles
+
+    def count_articles(self) -> int:
+        """Return total article count."""
+        row = self._conn.execute("SELECT COUNT(*) FROM articles").fetchone()
+        return row[0] if row else 0
+
+    def get_article_stats(self) -> dict[str, int]:
+        """Return article count per source."""
+        rows = self._conn.execute(
+            "SELECT source, COUNT(*) FROM articles GROUP BY source"
+        ).fetchall()
+        return {row[0]: row[1] for row in rows}
+
+    def clear_articles(self) -> int:
+        """Remove all articles. Returns count deleted."""
+        cursor = self._conn.execute("DELETE FROM articles")
+        self._conn.commit()
+        return cursor.rowcount
 
     def close(self) -> None:
         """Close the database connection."""

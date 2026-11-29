@@ -118,3 +118,65 @@ class AggregatorReport:
     by_type: dict[str, int]
     freshness: list[FreshnessStat]
     overlaps: list[OverlapResult]
+
+
+@dataclass
+class Article:
+    """A security advisory or threat landscape article from an RSS feed."""
+
+    title: str
+    source: str
+    url: str
+    published: Optional[datetime]
+    text: str = ""
+    cves: list[str] = field(default_factory=list)
+    section: str = "normal"
+    relevance_score: int = 0
+    dedup_key: str = ""
+
+    def to_dict(self) -> dict:
+        """Serialize to dictionary."""
+        return {
+            "title": self.title,
+            "source": self.source,
+            "url": self.url,
+            "published": self.published.isoformat() if self.published else None,
+            "text": self.text,
+            "cves": self.cves,
+            "section": self.section,
+            "relevance_score": self.relevance_score,
+            "dedup_key": self.dedup_key,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> Article:
+        """Deserialize from dictionary."""
+        pub = data.get("published")
+        return cls(
+            title=data["title"],
+            source=data["source"],
+            url=data.get("url", ""),
+            published=datetime.fromisoformat(pub) if pub else None,
+            text=data.get("text", ""),
+            cves=data.get("cves", []),
+            section=data.get("section", "normal"),
+            relevance_score=data.get("relevance_score", 0),
+            dedup_key=data.get("dedup_key", ""),
+        )
+
+
+@dataclass
+class DigestReport:
+    """Weekly threat landscape digest."""
+
+    title: str
+    week_number: int
+    period_start: datetime
+    period_end: datetime
+    normal_articles: list[Article] = field(default_factory=list)
+    ai_articles: list[Article] = field(default_factory=list)
+    ai_soc_articles: list[Article] = field(default_factory=list)
+
+    @property
+    def total_entries(self) -> int:
+        return len(self.normal_articles) + len(self.ai_articles) + len(self.ai_soc_articles)

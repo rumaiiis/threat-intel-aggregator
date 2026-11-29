@@ -10,9 +10,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ti_aggregator.dedup import deduplicate
+from ti_aggregator.digest import build_digest, write_digest
 from ti_aggregator.exporters import export_csv, export_sentinel_csv, export_stix
 from ti_aggregator.feeds import ALL_FEEDS
 from ti_aggregator.feeds.mock_feed import MockFeed
+from ti_aggregator.feeds.rss import RSSCollector
 from ti_aggregator.models import AggregatorReport, FeedMetadata
 from ti_aggregator.overlap import analyze_overlap
 from ti_aggregator.reporter import write_html_report
@@ -175,17 +177,83 @@ def cmd_report(args: argparse.Namespace) -> None:
     print(f"HTML report: {path}")
 
 
+def cmd_rss_fetch(args: argparse.Namespace) -> None:
+    """Fetch articles from RSS feeds and store them."""
+    store = _get_store(args)
+    days = args.days or 7
+    now = datetime.now(timezone.utc)
+    since = now - __import__("datetime").timedelta(days=days)
+
+    collector = RSSCollector(min_score=args.min_score or 7)
+    print(f"Fetching RSS articles from {len(collector.feeds)} feeds (last {days} days)...")
+
+    articles = collector.fetch_all(since=since, until=now)
+    for article in articles:
+        store.upsert_article(article)
+
+    print(f"\nCollected {len(articles)} articles")
+    sections = Counter(a.section for a in articles)
+    for section, count in sorted(sections.items()):
+        print(f"  {section}: {count}")
+
+    store.close()
+
+
+def cmd_digest(args: argparse.Namespace) -> None:
+    """Generate weekly threat landscape digest."""
+    store = _get_store(args)
+    days = args.days or 7
+    now = datetime.now(timezone.utc)
+    since = now - __import__("datetime").timedelta(days=days)
+
+    if args.fetch:
+        collector = RSSCollector(min_score=args.min_score or 7)
+        print(f"Fetching from {len(collector.feeds)} RSS feeds...")
+        articles = collector.fetch_all(since=since, until=now)
+        for article in articles:
+            store.upsert_article(article)
+        print(f"Collected {len(articles)} articles")
+    else:
+        articles = store.get_articles(since=since, until=now)
+        if not articles:
+            print("No articles in cache. Run 'rss-fetch' first or use --fetch.")
+            store.close()
+            return
+
+    all_articles = store.get_articles(since=since, until=now)
+    store.close()
+
+    report = build_digest(all_articles, period_start=since, period_end=now)
+    output_dir = Path(args.output)
+
+    fmt = args.format or "all"
+    paths = write_digest(report, str(output_dir), fmt=fmt)
+
+    print(f"\n{report.title}")
+    print(f"  Threat landscape: {len(report.normal_articles)} entries")
+    print(f"  AI threats: {len(report.ai_articles)} entries")
+    if report.ai_soc_articles:
+        print(f"  AI SOC: {len(report.ai_soc_articles)} entries")
+    print(f"  Total: {report.total_entries} entries")
+    for p in paths:
+        print(f"  Output: {p}")
+
+
 def cmd_clear(args: argparse.Namespace) -> None:
     """Clear the indicator cache."""
     store = _get_store(args)
     if args.feed:
         count = store.clear_feed(args.feed)
         print(f"Cleared {count} indicators from feed: {args.feed}")
+    elif args.articles:
+        count = store.clear_articles()
+        print(f"Cleared {count} articles")
     elif args.all:
         count = store.clear_all()
-        print(f"Cleared {count} indicators")
+        a_count = store.clear_articles()
+        print(f"Cleared {count} indicators and {a_count} articles")
     else:
-        print("Specify --feed NAME or --all")
+        print("Specify --feed NAME, --articles, or --all")
     store.close()
 
 
@@ -212,9 +280,20 @@ def main() -> None:
     subparsers.add_parser("stats", help="Show statistics and freshness")
     subparsers.add_parser("report", help="Generate HTML summary report")
 
+    rss_parser = subparsers.add_parser("rss-fetch", help="Fetch articles from RSS feeds")
+    rss_parser.add_argument("--days", type=int, default=7, help="Number of days to look back (default: 7)")
+    rss_parser.add_argument("--min-score", type=int, default=7, help="Minimum relevance score (default: 7)")
+
+    digest_parser = subparsers.add_parser("digest", help="Generate weekly threat digest")
+    digest_parser.add_argument("--fetch", action="store_true", help="Fetch fresh RSS articles before generating")
+    digest_parser.add_argument("--days", type=int, default=7, help="Reporting period in days (default: 7)")
+    digest_parser.add_argument("--min-score", type=int, default=7, help="Minimum relevance score (default: 7)")
+    digest_parser.add_argument("--format", choices=["text", "html", "all"], default="all", help="Output format")
+
     clear_parser = subparsers.add_parser("clear", help="Clear indicator cache")
     clear_parser.add_argument("--feed", help="Clear a specific feed")
-    clear_parser.add_argument("--all", action="store_true", help="Clear all indicators")
+    clear_parser.add_argument("--articles", action="store_true", help="Clear all articles")
+    clear_parser.add_argument("--all", action="store_true", help="Clear all indicators and articles")
 
     args = parser.parse_args()
 
@@ -229,6 +308,8 @@ def main() -> None:
         "overlap": cmd_overlap,
         "stats": cmd_stats,
         "report": cmd_report,
+        "rss-fetch": cmd_rss_fetch,
+        "digest": cmd_digest,
         "clear": cmd_clear,
     }
 
