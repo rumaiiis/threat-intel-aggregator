@@ -2,17 +2,18 @@
 
 [![CI](https://github.com/rumaiiis/threat-intel-aggregator/actions/workflows/ci.yml/badge.svg)](https://github.com/rumaiiis/threat-intel-aggregator/actions/workflows/ci.yml)
 
-> **Status:** v0.2.0 -- IOC feeds, RSS security advisory aggregation, weekly threat digest generation, 135 tests passing
+> **Status:** v0.3.0 -- IOC feeds, RSS advisory aggregation, ADGM/UAE advisory scraping, weekly threat digest, 167 tests passing
 
-Aggregate IOCs from free threat intelligence feeds and security advisories from 40+ vendor RSS feeds. Deduplicate, score by relevance, classify into threat categories, cache in SQLite, and generate weekly threat landscape digests in HTML and plain text. Export IOC lists as STIX 2.1, Microsoft Sentinel TI format, or plain CSV.
+Aggregate IOCs from free threat intelligence feeds, security advisories from 42 vendor RSS feeds, and ADGM/UAE Cyber Security Council alerts. Deduplicate, score by relevance, classify into threat categories, cache in SQLite, and generate weekly threat landscape digests in HTML and plain text. Export IOC lists as STIX 2.1, Microsoft Sentinel TI format, or plain CSV.
 
 ## Overview
 
 Security operations teams subscribe to multiple threat intelligence feeds and vendor advisories, but managing them manually leads to duplicate indicators, stale data, missed advisories, and no visibility into which feeds actually overlap. This tool automates:
 
 1. **IOC collection** from free public feeds with deduplication, freshness tracking, and SIEM-ready export
-2. **RSS advisory aggregation** from 40+ security vendor blogs and advisory feeds with relevance scoring
-3. **Weekly threat digest generation** with articles classified into Threat Landscape, AI Threats, and AI SOC categories
+2. **RSS advisory aggregation** from 42 security vendor blogs and advisory feeds with relevance scoring
+3. **ADGM/UAE advisory scraping** with PDF download, text extraction, and CVE correlation
+4. **Weekly threat digest generation** with articles classified into Threat Landscape, AI Threats, and AI SOC categories
 
 ## Features
 
@@ -27,7 +28,8 @@ Security operations teams subscribe to multiple threat intelligence feeds and ve
 - Dark-themed HTML summary report with type distribution, overlap matrix, and top malware families
 
 ### RSS Advisory Aggregation
-- 40+ preconfigured security vendor RSS feeds (see full list below)
+- 42 preconfigured security vendor RSS feeds (see full list below)
+- ADGM/UAE Cyber Security Council advisory scraper (HTML parsing, PDF download, text extraction)
 - Automatic relevance scoring: CVEs, advisories, exploits rank high; marketing and noise rank low
 - CVE extraction from article titles and bodies
 - Deduplication by URL, CVE overlap, and title similarity (Jaccard)
@@ -54,11 +56,15 @@ graph TD
         A5[Mock Feed] --> F
     end
 
-    subgraph "RSS Feeds (40+)"
+    subgraph "RSS Feeds (42)"
         R1[Vendor Advisories] --> RC[RSS Collector]
         R2[Security Blogs] --> RC
         R3[PSIRT Feeds] --> RC
         R4[Research Blogs] --> RC
+    end
+
+    subgraph "Regional Advisories"
+        G1[ADGM/UAE CSC] --> GC[ADGM Collector]
     end
 
     F --> D[Deduplicator]
@@ -71,6 +77,7 @@ graph TD
     S --> RPT[HTML IOC Report]
 
     RC --> SC[Scorer + Classifier]
+    GC --> SC
     SC --> AD[Article Dedup]
     AD --> S
     S --> DG[Digest Generator]
@@ -98,7 +105,7 @@ Vendor advisories and security research blogs aggregated for the weekly digest:
 | **PSIRT / Advisories** | Microsoft MSRC, Cisco PSIRT, Fortinet PSIRT, Palo Alto, VMware, Ubuntu, Red Hat |
 | **Vendor Research** | CrowdStrike, Mandiant, Cisco Talos, Check Point, Trend Micro, ESET, Rapid7, Tenable, Qualys, Huntress, Wiz |
 | **News / Analysis** | BleepingComputer, The Hacker News, Dark Reading, KrebsOnSecurity, CyberScoop, Help Net Security, Cybersecurity News |
-| **Government** | NCSC UK, NIST Cybersecurity Insights |
+| **Government** | NCSC UK, NIST Cybersecurity Insights, ADGM/UAE Cyber Security Council |
 | **AI Security** | Intezer, Dropzone AI, Torq, Radiant Security, Hugging Face, Trail of Bits |
 | **Exploit / Vuln** | Exploit-DB, Vulners, FortiGuard Threat Signal, FortiGuard IR |
 | **Platform** | Google Security Blog, Microsoft Security Blog, OWASP |
@@ -175,14 +182,17 @@ mock            mock-b                3      13.6%         17          2
 ti-aggregator report -o ./output
 ```
 
-### Fetch RSS security advisories
+### Fetch RSS security advisories and UAE/ADGM alerts
 
 ```bash
-# Fetch articles from all 42 RSS feeds (last 7 days)
+# Fetch from all 42 RSS feeds + ADGM advisories (last 7 days)
 ti-aggregator rss-fetch
 
 # Fetch with custom lookback period and relevance threshold
 ti-aggregator rss-fetch --days 14 --min-score 5
+
+# Skip ADGM scraping (RSS only)
+ti-aggregator rss-fetch --no-adgm
 ```
 
 ### Generate weekly threat digest
@@ -191,15 +201,15 @@ ti-aggregator rss-fetch --days 14 --min-score 5
 # Generate from cached articles
 ti-aggregator digest -o ./output
 
-# Fetch fresh articles and generate in one step
+# Fetch fresh articles (RSS + ADGM) and generate in one step
 ti-aggregator digest --fetch -o ./output
 
-# HTML only, last 14 days
-ti-aggregator digest --fetch --days 14 --format html -o ./output
+# HTML only, last 14 days, no ADGM
+ti-aggregator digest --fetch --days 14 --format html --no-adgm -o ./output
 ```
 
 Sample digest sections:
-- **Threat Landscape** -- vendor advisories, CVEs, active exploits, campaigns
+- **Threat Landscape** -- vendor advisories, CVEs, active exploits, campaigns, UAE/ADGM alerts
 - **AI Threat Landscape** -- prompt injection, model poisoning, adversarial ML, AI supply chain
 - **AI SOC** -- agentic SOC operations, autonomous triage, AI-driven detection
 
@@ -263,6 +273,7 @@ The tool works fully offline without any API keys. Enrichment adds detection cou
 - [x] STIX 2.1, Sentinel TI, and CSV export
 - [x] HTML summary report
 - [x] RSS advisory aggregation (42 security feeds)
+- [x] ADGM/UAE Cyber Security Council advisory scraper
 - [x] Relevance scoring and article classification
 - [x] Weekly threat landscape digest (HTML + text)
 - [ ] Additional IOC feeds (PhishTank, OpenPhish, C2IntelFeeds)

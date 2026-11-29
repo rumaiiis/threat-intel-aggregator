@@ -13,6 +13,7 @@ from ti_aggregator.dedup import deduplicate
 from ti_aggregator.digest import build_digest, write_digest
 from ti_aggregator.exporters import export_csv, export_sentinel_csv, export_stix
 from ti_aggregator.feeds import ALL_FEEDS
+from ti_aggregator.feeds.adgm import ADGMCollector
 from ti_aggregator.feeds.mock_feed import MockFeed
 from ti_aggregator.feeds.rss import RSSCollector
 from ti_aggregator.models import AggregatorReport, FeedMetadata
@@ -177,21 +178,46 @@ def cmd_report(args: argparse.Namespace) -> None:
     print(f"HTML report: {path}")
 
 
+def _fetch_all_sources(store, since, now, min_score=7, no_adgm=False):
+    """Fetch from RSS feeds and ADGM, store articles, return counts."""
+    collector = RSSCollector(min_score=min_score)
+    print(f"Fetching from {len(collector.feeds)} RSS feeds...")
+    rss_articles = collector.fetch_all(since=since, until=now)
+    for article in rss_articles:
+        store.upsert_article(article)
+    print(f"  RSS: {len(rss_articles)} articles")
+
+    adgm_count = 0
+    if not no_adgm:
+        print("Fetching ADGM/UAE advisories...")
+        adgm = ADGMCollector()
+        try:
+            adgm_articles = adgm.fetch(since=since, until=now)
+            for article in adgm_articles:
+                store.upsert_article(article)
+            adgm_count = len(adgm_articles)
+            print(f"  ADGM: {adgm_count} advisories")
+        except Exception as exc:
+            print(f"  ADGM: fetch failed ({exc})")
+
+    total = len(rss_articles) + adgm_count
+    return rss_articles + (adgm_articles if not no_adgm and adgm_count else []), total
+
+
 def cmd_rss_fetch(args: argparse.Namespace) -> None:
-    """Fetch articles from RSS feeds and store them."""
+    """Fetch articles from RSS feeds and ADGM advisories."""
     store = _get_store(args)
     days = args.days or 7
     now = datetime.now(timezone.utc)
     since = now - __import__("datetime").timedelta(days=days)
 
-    collector = RSSCollector(min_score=args.min_score or 7)
-    print(f"Fetching RSS articles from {len(collector.feeds)} feeds (last {days} days)...")
+    articles, total = _fetch_all_sources(
+        store, since, now,
+        min_score=args.min_score or 7,
+        no_adgm=args.no_adgm,
+    )
 
-    articles = collector.fetch_all(since=since, until=now)
-    for article in articles:
-        store.upsert_article(article)
-
-    print(f"\nCollected {len(articles)} articles")
+    print(f"\nTotal collected: {total}")
     sections = Counter(a.section for a in articles)
     for section, count in sorted(sections.items()):
         print(f"  {section}: {count}")
@@ -207,12 +233,11 @@ def cmd_digest(args: argparse.Namespace) -> None:
     since = now - __import__("datetime").timedelta(days=days)
 
     if args.fetch:
-        collector = RSSCollector(min_score=args.min_score or 7)
-        print(f"Fetching from {len(collector.feeds)} RSS feeds...")
-        articles = collector.fetch_all(since=since, until=now)
-        for article in articles:
-            store.upsert_article(article)
-        print(f"Collected {len(articles)} articles")
+        _fetch_all_sources(
+            store, since, now,
+            min_score=args.min_score or 7,
+            no_adgm=args.no_adgm,
+        )
     else:
         articles = store.get_articles(since=since, until=now)
         if not articles:
@@ -280,15 +305,17 @@ def main() -> None:
     subparsers.add_parser("stats", help="Show statistics and freshness")
     subparsers.add_parser("report", help="Generate HTML summary report")
 
-    rss_parser = subparsers.add_parser("rss-fetch", help="Fetch articles from RSS feeds")
+    rss_parser = subparsers.add_parser("rss-fetch", help="Fetch articles from RSS feeds and ADGM advisories")
     rss_parser.add_argument("--days", type=int, default=7, help="Number of days to look back (default: 7)")
     rss_parser.add_argument("--min-score", type=int, default=7, help="Minimum relevance score (default: 7)")
+    rss_parser.add_argument("--no-adgm", action="store_true", help="Skip ADGM/UAE advisory scraping")
 
     digest_parser = subparsers.add_parser("digest", help="Generate weekly threat digest")
-    digest_parser.add_argument("--fetch", action="store_true", help="Fetch fresh RSS articles before generating")
+    digest_parser.add_argument("--fetch", action="store_true", help="Fetch fresh articles before generating")
     digest_parser.add_argument("--days", type=int, default=7, help="Reporting period in days (default: 7)")
     digest_parser.add_argument("--min-score", type=int, default=7, help="Minimum relevance score (default: 7)")
     digest_parser.add_argument("--format", choices=["text", "html", "all"], default="all", help="Output format")
+    digest_parser.add_argument("--no-adgm", action="store_true", help="Skip ADGM/UAE advisory scraping")
 
     clear_parser = subparsers.add_parser("clear", help="Clear indicator cache")
     clear_parser.add_argument("--feed", help="Clear a specific feed")
