@@ -1,5 +1,7 @@
 # Threat Intelligence Aggregator
 
+[![CI](https://github.com/rumaiiis/threat-intel-aggregator/actions/workflows/ci.yml/badge.svg)](https://github.com/rumaiiis/threat-intel-aggregator/actions/workflows/ci.yml)
+
 > **Status:** Initial release -- feed connectors, deduplication, export, and overlap analysis built; tested with mock data
 
 Aggregate indicators of compromise (IOCs) from free public threat intelligence feeds, deduplicate them, cache in SQLite, and export as STIX 2.1, Microsoft Sentinel TI format, or plain CSV.
