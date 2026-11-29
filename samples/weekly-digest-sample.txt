@@ -1,0 +1,53 @@
+Weekly Threat Landscape Digest - Week 48
+Reporting Period: November 24, 2026 - November 30, 2026
+
+Threat Landscape
+
+1. Cisco IOS XE Authentication Bypass (CVE-2026-20198, CVSS 10.0)
+   CVEs: CVE-2026-20198
+   Source: Cisco PSIRT
+   Reference: https://sec.cloudapps.cisco.test/security/center/content/CiscoSecurityAdvisory/cisco-sa-iosxe-webui-privesc-example
+
+2. Microsoft Exchange Server Remote Code Execution (CVE-2026-21589)
+   CVEs: CVE-2026-21589
+   Source: Microsoft MSRC
+   Reference: https://msrc.microsoft.test/update-guide/vulnerability/CVE-2026-21589
+
+3. Fortinet FortiOS SSL-VPN Heap Overflow Actively Exploited
+   CVEs: CVE-2026-32756
+   Source: Fortinet PSIRT
+   Reference: https://fortiguard.fortinet.test/psirt/FG-IR-26-example
+
+4. VMware vCenter Server Critical Patch Released
+   CVEs: CVE-2026-22070, CVE-2026-22071
+   Source: VMware Security Advisories
+   Reference: https://www.vmware.test/security/advisories/VMSA-2026-example
+
+5. Palo Alto PAN-OS GlobalProtect Command Injection
+   CVEs: CVE-2026-0012
+   Source: Palo Alto Security Advisories
+   Reference: https://security.paloaltonetworks.test/CVE-2026-0012
+
+6. Ubuntu Kernel Privilege Escalation in netfilter
+   CVEs: CVE-2026-50125
+   Source: Ubuntu Security Notices
+   Reference: https://ubuntu.test/security/notices/USN-example
+
+7. Check Point Quantum Gateways Information Disclosure
+   CVEs: CVE-2026-24919
+   Source: Check Point Research
+   Reference: https://research.checkpoint.test/2026/example-advisory
+
+AI Threat Landscape
+
+1. Prompt Injection via Retrieval-Augmented Generation Pipelines
+   Source: Trail of Bits
+   Reference: https://blog.trailofbits.test/prompt-injection-rag-example
+
+2. Adversarial Attacks Against LLM-Based Code Review Tools
+   Source: Google Security Blog
+   Reference: https://security.googleblog.test/2026/11/adversarial-llm-code-review-example
+
+3. Supply Chain Risks in Public Model Repositories
+   Source: Hugging Face Blog
+   Reference: https://huggingface.test/blog/model-supply-chain-security-example

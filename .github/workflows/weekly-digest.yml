@@ -1,0 +1,44 @@
+name: Weekly Threat Digest
+
+on:
+  schedule:
+    - cron: "0 9 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Fetch RSS feeds and generate digest
+        run: |
+          PYTHONPATH=src python -m ti_aggregator.cli digest --fetch --format all -o ./output
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+
+      - name: Commit digest output
+        run: |
+          git config user.name "Rumais PP"
+          git config user.email "86685820+rumaiiis@users.noreply.github.com"
+          WEEK=$(date +%V)
+          YEAR=$(date +%Y)
+          mkdir -p digests
+          cp output/weekly-digest.html "digests/week-${YEAR}-${WEEK}.html"
+          cp output/weekly-digest.txt "digests/week-${YEAR}-${WEEK}.txt"
+          git add digests/
+          git diff --cached --quiet || git commit -m "Weekly threat digest - ${YEAR} week ${WEEK}"
+          git push
