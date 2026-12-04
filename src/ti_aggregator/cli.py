@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import argparse
 import logging
+import re
+import signal
 import sys
+import time
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from ti_aggregator.aging import age_label, classify_staleness, decay_confidence
 from ti_aggregator.dedup import deduplicate
 from ti_aggregator.digest import build_digest, write_digest
 from ti_aggregator.exporters import export_csv, export_sentinel_csv, export_stix
@@ -286,6 +290,269 @@ def cmd_clear(args: argparse.Namespace) -> None:
     else:
         print("Specify --feed NAME, --articles, or --all")
     store.close()
+
+
+def cmd_hunt(args: argparse.Namespace) -> None:
+    """Search cached IOCs by pattern, type, date range, and confidence."""
+    store = _get_store(args)
+
+    ioc_type = getattr(args, "type", None)
+    min_conf = getattr(args, "min_confidence", None)
+    since = None
+    if args.since:
+        since = datetime.fromisoformat(args.since).replace(tzinfo=timezone.utc)
+
+    indicators = store.get_indicators(
+        ioc_type=ioc_type,
+        source=getattr(args, "feed", None),
+        min_confidence=min_conf,
+        since=since,
+    )
+    store.close()
+
+    pattern = args.pattern
+    if pattern:
+        try:
+            regex = re.compile(pattern, re.IGNORECASE)
+            indicators = [i for i in indicators if regex.search(i.value)]
+        except re.error:
+            indicators = [i for i in indicators if pattern.lower() in i.value.lower()]
+
+    half_life = getattr(args, "half_life", 30) or 30
+    now = datetime.now(timezone.utc)
+
+    if not indicators:
+        print("No matches found.")
+        return
+
+    show_decay = getattr(args, "decay", False)
+
+    print(f"{'Type':<8} {'Value':<45} {'Conf':>5} ", end="")
+    if show_decay:
+        print(f"{'Decay':>6} {'Status':<8} ", end="")
+    print(f"{'Age':<10} {'Feed':<18} {'Tags'}")
+    print("-" * (120 if show_decay else 105))
+
+    for ind in indicators[:args.limit]:
+        decayed = decay_confidence(ind, now=now, half_life_days=half_life)
+        staleness = classify_staleness(ind, now=now, half_life_days=half_life)
+        age = age_label(ind, now=now)
+        tags_str = ", ".join(ind.tags[:3])
+
+        print(f"{ind.type:<8} {ind.value[:44]:<45} {ind.confidence:>5} ", end="")
+        if show_decay:
+            print(f"{decayed:>5.0f} {staleness:<8} ", end="")
+        print(f"{age:<10} {ind.source_feed[:17]:<18} {tags_str}")
+
+    if len(indicators) > args.limit:
+        print(f"\n... {len(indicators) - args.limit} more results (use --limit to show more)")
+    print(f"\nTotal matches: {len(indicators)}")
+
+
+def cmd_timeline(args: argparse.Namespace) -> None:
+    """Generate a timeline visualization of IOC first-seen dates."""
+    store = _get_store(args)
+    indicators = store.get_all_unique()
+    store.close()
+
+    if not indicators:
+        print("No indicators in cache. Run 'fetch' first.")
+        return
+
+    days = args.days or 30
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(days=days)
+
+    recent = [
+        i for i in indicators
+        if i.first_seen.replace(tzinfo=timezone.utc) >= cutoff
+    ]
+
+    if not recent:
+        print(f"No indicators first seen in the last {days} days.")
+        return
+
+    by_day: dict[str, list[Indicator]] = {}
+    for ind in recent:
+        day_key = ind.first_seen.strftime("%Y-%m-%d")
+        by_day.setdefault(day_key, []).append(ind)
+
+    max_count = max(len(v) for v in by_day.values())
+    bar_width = 50
+
+    print(f"\nIOC first-seen timeline (last {days} days)")
+    print(f"{'Date':<12} {'Count':>6}  Distribution")
+    print("-" * 75)
+
+    current = cutoff
+    while current <= now:
+        day_key = current.strftime("%Y-%m-%d")
+        day_indicators = by_day.get(day_key, [])
+        count = len(day_indicators)
+        bar_len = int((count / max(max_count, 1)) * bar_width) if count else 0
+
+        type_counts = Counter(i.type for i in day_indicators)
+        type_str = " ".join(f"{t}:{c}" for t, c in type_counts.most_common(3))
+
+        bar = "#" * bar_len
+        print(f"{day_key:<12} {count:>6}  {bar}  {type_str}")
+        current += timedelta(days=1)
+
+    print(f"\nTotal new IOCs in period: {len(recent)}")
+
+    if args.output:
+        output_dir = Path(args.output)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        _write_timeline_html(recent, by_day, days, str(output_dir / "timeline.html"))
+        print(f"HTML timeline: {output_dir / 'timeline.html'}")
+
+
+def _write_timeline_html(
+    indicators: list[Indicator],
+    by_day: dict[str, list[Indicator]],
+    days: int,
+    output_path: str,
+) -> None:
+    """Write an HTML timeline visualization."""
+    now = datetime.now(timezone.utc)
+    max_count = max((len(v) for v in by_day.values()), default=1)
+    chart_w, chart_h = 800, 300
+    bar_w = max(2, (chart_w - 60) // max(len(by_day), 1))
+    padding_left = 50
+
+    bars_svg = []
+    labels_svg = []
+    sorted_days = sorted(by_day.keys())
+
+    for i, day_key in enumerate(sorted_days):
+        count = len(by_day[day_key])
+        bar_h = int((count / max(max_count, 1)) * (chart_h - 40))
+        x = padding_left + i * bar_w
+        y = chart_h - 20 - bar_h
+        bars_svg.append(
+            f'<rect x="{x}" y="{y}" width="{max(bar_w - 2, 1)}" height="{bar_h}" '
+            f'rx="2" fill="#3b82f6" opacity="0.8">'
+            f'<title>{day_key}: {count} IOCs</title></rect>'
+        )
+        if i % max(1, len(sorted_days) // 8) == 0:
+            labels_svg.append(
+                f'<text x="{x}" y="{chart_h - 4}" fill="#8b949e" font-size="9" '
+                f'font-family="monospace" transform="rotate(-45 {x},{chart_h - 4})">'
+                f'{day_key[5:]}</text>'
+            )
+
+    svg = (
+        f'<svg width="{chart_w}" height="{chart_h + 20}" xmlns="http://www.w3.org/2000/svg">'
+        f'<rect width="{chart_w}" height="{chart_h + 20}" fill="#0d1117" rx="8"/>'
+        + "".join(bars_svg) + "".join(labels_svg)
+        + f'<text x="{padding_left}" y="16" fill="#e6edf3" font-size="13" '
+        f'font-family="monospace">IOC First-Seen Timeline (last {days}d)</text>'
+        + "</svg>"
+    )
+
+    type_counter: Counter[str] = Counter()
+    for ind in indicators:
+        type_counter[ind.type] += 1
+
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>IOC Timeline</title>
+<style>
+body {{ background: #0d1117; color: #e6edf3; font-family: monospace; padding: 24px; max-width: 900px; margin: 0 auto; }}
+h1 {{ color: #58a6ff; font-size: 1.4em; }}
+.meta {{ color: #8b949e; margin: 8px 0 20px; }}
+table {{ border-collapse: collapse; width: 100%; margin: 16px 0; }}
+th, td {{ padding: 8px 12px; border-bottom: 1px solid #30363d; text-align: left; }}
+th {{ color: #8b949e; font-size: 0.85em; text-transform: uppercase; }}
+</style>
+</head>
+<body>
+<h1>IOC First-Seen Timeline</h1>
+<p class="meta">Period: last {days} days -- {len(indicators)} new indicators</p>
+{svg}
+<h2 style="color:#58a6ff;margin-top:24px;">Breakdown by Type</h2>
+<table>
+<tr><th>Type</th><th>Count</th></tr>
+{"".join(f"<tr><td>{t}</td><td>{c}</td></tr>" for t, c in type_counter.most_common())}
+</table>
+</body></html>"""
+
+    Path(output_path).write_text(html, encoding="utf-8")
+
+
+def cmd_watch(args: argparse.Namespace) -> None:
+    """Watch mode: re-fetch at intervals and alert on new high-confidence IOCs."""
+    store = _get_store(args)
+    interval = args.interval * 60
+    min_conf = args.alert_confidence
+    feeds = [MockFeed()] if args.mock else [cls() for cls in ALL_FEEDS]
+
+    if args.feed:
+        feeds = [f for f in feeds if f.name == args.feed]
+        if not feeds:
+            print(f"Unknown feed: {args.feed}")
+            sys.exit(1)
+
+    running = True
+
+    def handle_sigint(signum, frame):
+        nonlocal running
+        running = False
+        print("\nStopping watch mode...")
+
+    signal.signal(signal.SIGINT, handle_sigint)
+
+    known_values: set[str] = set()
+    existing = store.get_all_unique()
+    for ind in existing:
+        known_values.add(f"{ind.type}:{ind.value}")
+
+    print(f"Watch mode started (interval: {args.interval}m, alert threshold: {min_conf})")
+    print(f"Tracking {len(known_values)} existing IOCs")
+    print("Press Ctrl+C to stop\n")
+
+    cycle = 0
+    while running:
+        cycle += 1
+        ts = datetime.now(timezone.utc).strftime("%H:%M:%S")
+        print(f"[{ts}] Cycle {cycle}: fetching...")
+
+        new_high = []
+        total_new = 0
+
+        for feed in feeds:
+            try:
+                indicators = feed.safe_fetch()
+            except Exception as exc:
+                print(f"  {feed.name}: error ({exc})")
+                continue
+
+            for ind in indicators:
+                store.upsert_indicator(ind)
+                key = f"{ind.type}:{ind.value}"
+                if key not in known_values:
+                    known_values.add(key)
+                    total_new += 1
+                    if ind.confidence >= min_conf:
+                        new_high.append(ind)
+
+        if new_high:
+            print(f"  ** {len(new_high)} NEW high-confidence IOCs **")
+            for ind in new_high[:10]:
+                tags = ", ".join(ind.tags[:3])
+                print(f"    [{ind.type}] {ind.value} (conf={ind.confidence}) {tags}")
+            if len(new_high) > 10:
+                print(f"    ... and {len(new_high) - 10} more")
+        else:
+            print(f"  {total_new} new IOCs (none above threshold {min_conf})")
+
+        if not running:
+            break
+        time.sleep(interval)
+
+    store.close()
+    print("Watch mode stopped.")
 
 
 def _build_demo_data() -> tuple[AggregatorReport, list[Indicator]]:
@@ -581,6 +848,10 @@ def main() -> None:
             "  ti-aggregator --mock fetch              # test with synthetic data\n"
             "  ti-aggregator fetch                      # pull from all live feeds\n"
             "  ti-aggregator fetch --feed urlhaus       # single feed\n"
+            "  ti-aggregator hunt '.test'               # search IOCs by pattern\n"
+            "  ti-aggregator hunt --type ip --decay     # show decay scores for IPs\n"
+            "  ti-aggregator timeline --days 14 -o .    # first-seen timeline\n"
+            "  ti-aggregator watch --interval 5         # re-fetch every 5 min\n"
             "  ti-aggregator overlap                    # feed overlap matrix\n"
             "  ti-aggregator export --format stix -o .  # STIX 2.1 bundle\n"
             "  ti-aggregator rss-fetch --days 14        # last 2 weeks of advisories\n"
@@ -622,6 +893,24 @@ def main() -> None:
     digest_parser.add_argument("--format", choices=["text", "html", "all"], default="all", help="Output format")
     digest_parser.add_argument("--no-adgm", action="store_true", help="Skip ADGM/UAE advisory scraping")
 
+    hunt_parser = subparsers.add_parser("hunt", help="Search cached IOCs by pattern")
+    hunt_parser.add_argument("pattern", nargs="?", default=None, help="Regex or substring to match against IOC values")
+    hunt_parser.add_argument("--type", help="Filter by IOC type (ip, domain, url, hash)")
+    hunt_parser.add_argument("--feed", help="Filter by source feed")
+    hunt_parser.add_argument("--since", help="Only IOCs last seen after this date (ISO format)")
+    hunt_parser.add_argument("--min-confidence", type=int, help="Minimum confidence score")
+    hunt_parser.add_argument("--half-life", type=float, default=30, help="Decay half-life in days (default: 30)")
+    hunt_parser.add_argument("--decay", action="store_true", help="Show decayed confidence and staleness")
+    hunt_parser.add_argument("--limit", type=int, default=50, help="Max results to display (default: 50)")
+
+    timeline_parser = subparsers.add_parser("timeline", help="IOC first-seen timeline visualization")
+    timeline_parser.add_argument("--days", type=int, default=30, help="Number of days to cover (default: 30)")
+
+    watch_parser = subparsers.add_parser("watch", help="Watch mode: re-fetch and alert on new IOCs")
+    watch_parser.add_argument("--interval", type=int, default=10, help="Fetch interval in minutes (default: 10)")
+    watch_parser.add_argument("--alert-confidence", type=int, default=80, help="Alert threshold (default: 80)")
+    watch_parser.add_argument("--feed", help="Watch a specific feed only")
+
     clear_parser = subparsers.add_parser("clear", help="Clear indicator cache")
     clear_parser.add_argument("--feed", help="Clear a specific feed")
     clear_parser.add_argument("--articles", action="store_true", help="Clear all articles")
@@ -650,6 +939,9 @@ def main() -> None:
         "report": cmd_report,
         "rss-fetch": cmd_rss_fetch,
         "digest": cmd_digest,
+        "hunt": cmd_hunt,
+        "timeline": cmd_timeline,
+        "watch": cmd_watch,
         "clear": cmd_clear,
     }
 

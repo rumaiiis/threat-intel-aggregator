@@ -183,6 +183,98 @@ def _build_overlap_matrix_svg(overlaps: list[OverlapResult], size: int = 50) -> 
     lines.append("</svg>")
     return "\n".join(lines)
 
+def _build_sparkline_svg(values: list[int], width: int = 120, height: int = 30) -> str:
+    """Build a tiny inline sparkline SVG from a list of values."""
+    if not values or max(values) == 0:
+        return ""
+    max_v = max(values)
+    n = len(values)
+    step = width / max(n - 1, 1)
+
+    points = []
+    for i, v in enumerate(values):
+        x = i * step
+        y = height - (v / max(max_v, 1)) * (height - 4) - 2
+        points.append(f"{x:.1f},{y:.1f}")
+
+    area_points = points + [f"{width:.1f},{height}", "0,{height}"]
+    return (
+        f'<svg width="{width}" height="{height}" xmlns="http://www.w3.org/2000/svg">'
+        f'<polyline points="{" ".join(area_points)}" fill="#3b82f6" opacity="0.15"/>'
+        f'<polyline points="{" ".join(points)}" fill="none" stroke="#3b82f6" stroke-width="1.5"/>'
+        f'<circle cx="{points[-1].split(",")[0]}" cy="{points[-1].split(",")[1]}" r="2" fill="#58a6ff"/>'
+        f'</svg>'
+    )
+
+
+def _build_feed_health_svg(feeds: list[FeedMetadata]) -> str:
+    """Build a feed health dashboard panel as SVG."""
+    if not feeds:
+        return ""
+    row_h = 36
+    width = 420
+    total_h = len(feeds) * row_h + 24
+
+    lines = [
+        f'<svg width="{width}" height="{total_h}" xmlns="http://www.w3.org/2000/svg">',
+        f'<rect width="{width}" height="{total_h}" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>',
+        f'<text x="16" y="18" fill="#58a6ff" font-size="12" font-family="monospace" font-weight="bold">Feed Health</text>',
+    ]
+
+    now = datetime.now(timezone.utc)
+    for i, feed in enumerate(feeds):
+        y = 28 + i * row_h
+
+        if feed.last_fetch:
+            age_hours = (now - feed.last_fetch).total_seconds() / 3600
+            if age_hours < 6:
+                dot_color, status = "#3fb950", "healthy"
+            elif age_hours < 24:
+                dot_color, status = "#d29922", "aging"
+            else:
+                dot_color, status = "#f85149", "stale"
+        else:
+            dot_color, status = "#6b7280", "unknown"
+
+        lines.append(
+            f'<circle cx="20" cy="{y + 10}" r="4" fill="{dot_color}"/>'
+            f'<text x="32" y="{y + 14}" fill="#e6edf3" font-size="11" font-family="monospace">'
+            f'{feed.name[:18]}</text>'
+            f'<text x="200" y="{y + 14}" fill="#8b949e" font-size="10" font-family="monospace">'
+            f'{feed.indicator_count} IOCs</text>'
+            f'<text x="280" y="{y + 14}" fill="{dot_color}" font-size="10" font-family="monospace">'
+            f'{status}</text>'
+        )
+
+    lines.append("</svg>")
+    return "\n".join(lines)
+
+
+def _build_confidence_gauge_svg(avg_confidence: float) -> str:
+    """Build a confidence gauge as inline SVG."""
+    cx, cy, r = 60, 60, 45
+    circumference = math.pi * r
+    filled = (avg_confidence / 100) * circumference
+
+    if avg_confidence >= 80:
+        color = "#3fb950"
+    elif avg_confidence >= 60:
+        color = "#d29922"
+    else:
+        color = "#f85149"
+
+    return (
+        f'<svg width="120" height="80" xmlns="http://www.w3.org/2000/svg">'
+        f'<path d="M 15 60 A 45 45 0 0 1 105 60" fill="none" stroke="#30363d" stroke-width="8"/>'
+        f'<path d="M 15 60 A 45 45 0 0 1 105 60" fill="none" stroke="{color}" stroke-width="8" '
+        f'stroke-dasharray="{filled:.1f} {circumference:.1f}" stroke-linecap="round"/>'
+        f'<text x="60" y="55" fill="#e6edf3" font-size="18" text-anchor="middle" font-family="monospace" font-weight="bold">'
+        f'{avg_confidence:.0f}</text>'
+        f'<text x="60" y="72" fill="#8b949e" font-size="9" text-anchor="middle" font-family="monospace">avg confidence</text>'
+        f'</svg>'
+    )
+
+
 _HTML_TEMPLATE = Template("""\
 <!DOCTYPE html>
 <html lang="en">
@@ -232,6 +324,15 @@ tr:hover { background: rgba(88, 166, 255, 0.05); }
     <div class="card"><div class="number">{{ report.unique_indicators }}</div><div class="label">Unique Indicators</div></div>
     <div class="card"><div class="number">{{ report.feeds | length }}</div><div class="label">Active Feeds</div></div>
     <div class="card"><div class="number">{{ top_family or 'N/A' }}</div><div class="label">Top Malware Family</div></div>
+</div>
+
+<div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-bottom:24px;">
+  {% if feed_health %}
+  <div>{{ feed_health }}</div>
+  {% endif %}
+  {% if confidence_gauge %}
+  <div>{{ confidence_gauge }}</div>
+  {% endif %}
 </div>
 
 <h2>Indicators by Type</h2>
@@ -319,18 +420,23 @@ def generate_html_report(
 ) -> str:
     """Generate an HTML summary report string."""
     family_counter: Counter[str] = Counter()
+    confidences = []
     for ind in indicators:
         if ind.malware_family:
             family_counter[ind.malware_family] += 1
+        confidences.append(ind.confidence)
 
     top_families = family_counter.most_common(10)
     top_family = top_families[0][0] if top_families else None
+    avg_conf = sum(confidences) / len(confidences) if confidences else 0
 
     max_type_count = max(report.by_type.values()) if report.by_type else 1
 
     type_pie = _build_pie_chart_svg(report.by_type)
     freshness_chart = _build_freshness_stacked_svg(report.freshness)
     overlap_matrix = _build_overlap_matrix_svg(report.overlaps) if report.overlaps else ""
+    feed_health = _build_feed_health_svg(report.feeds)
+    confidence_gauge = _build_confidence_gauge_svg(avg_conf)
 
     return _HTML_TEMPLATE.render(
         report=report,
@@ -341,6 +447,8 @@ def generate_html_report(
         type_pie_chart=type_pie,
         freshness_chart=freshness_chart,
         overlap_matrix=overlap_matrix,
+        feed_health=feed_health,
+        confidence_gauge=confidence_gauge,
     )
 
 
