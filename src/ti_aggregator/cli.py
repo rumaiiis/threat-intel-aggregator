@@ -575,7 +575,19 @@ def main() -> None:
     """Main entry point."""
     parser = argparse.ArgumentParser(
         prog="ti-aggregator",
-        description="Threat intelligence aggregator for free public IOC feeds",
+        description="Aggregate IOCs from free threat feeds, score relevance, deduplicate, and export.",
+        epilog=(
+            "examples:\n"
+            "  ti-aggregator --mock fetch              # test with synthetic data\n"
+            "  ti-aggregator fetch                      # pull from all live feeds\n"
+            "  ti-aggregator fetch --feed urlhaus       # single feed\n"
+            "  ti-aggregator overlap                    # feed overlap matrix\n"
+            "  ti-aggregator export --format stix -o .  # STIX 2.1 bundle\n"
+            "  ti-aggregator rss-fetch --days 14        # last 2 weeks of advisories\n"
+            "  ti-aggregator digest --fetch -o ./out    # fetch + generate digest\n"
+            "  ti-aggregator --demo                     # generate demo HTML report\n"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("--db", default=None, help="Database path (default: ~/.ti-aggregator/cache.db)")
     parser.add_argument("--mock", action="store_true", help="Use mock feed data for testing")
