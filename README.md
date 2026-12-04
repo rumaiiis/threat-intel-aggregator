@@ -47,6 +47,46 @@ ti-aggregator export --format sentinel -o ./output
 ti-aggregator export --format csv -o ./output
 ```
 
+## Sample output
+
+```text
+$ ti-aggregator --mock fetch
+[+] Fetching URLhaus...        142 indicators (38 new, 104 deduped)
+[+] Fetching ThreatFox...      89 indicators (52 new, 37 deduped)
+[+] Fetching Feodo Tracker...  67 indicators (67 new)
+[+] Fetching OTX...            203 indicators (91 new, 112 deduped)
+[*] Total: 501 indicators fetched, 248 unique after dedup
+
+$ ti-aggregator stats
+    IOC Summary (SQLite cache):
+    ───────────────────────────
+    Total indicators    248
+    IPv4 addresses       94
+    Domains              61
+    URLs                 58
+    Hashes (SHA-256)     35
+
+    By feed:
+    URLhaus             38   (15.3%)
+    ThreatFox           52   (21.0%)
+    Feodo Tracker       67   (27.0%)
+    AlienVault OTX      91   (36.7%)
+
+    Freshness:
+    Last 24h            187  (75.4%)
+    Last 7d             248  (100%)
+    Stale (30d+)          0  (0%)
+
+$ ti-aggregator hunt --type ipv4 --confidence 80
+[+] 12 results (confidence >= 80):
+    198.51.100.23   confidence:95  feed:feodo    tags:[c2,emotet]
+    203.0.113.44    confidence:88  feed:otx      tags:[scanner]
+    198.51.100.112  confidence:85  feed:threatfox tags:[rat,asyncrat]
+    ... (9 more)
+```
+
+HTML report saved to `output/report.html` with type distribution charts, feed overlap matrix, freshness breakdown, and top malware families.
+
 ### Feed overlap analysis
 
 ```bash
