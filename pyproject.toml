@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "threat-intel-aggregator"
-version = "0.2.0"
+version = "0.3.0"
 description = "Threat intelligence aggregator with IOC feeds, RSS security advisory collection, and weekly threat digest generation"
 requires-python = ">=3.11"
 license = {text = "MIT"}
