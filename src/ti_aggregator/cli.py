@@ -16,9 +16,15 @@ from ti_aggregator.feeds import ALL_FEEDS
 from ti_aggregator.feeds.adgm import ADGMCollector
 from ti_aggregator.feeds.mock_feed import MockFeed
 from ti_aggregator.feeds.rss import RSSCollector
-from ti_aggregator.models import AggregatorReport, FeedMetadata
+from ti_aggregator.models import (
+    AggregatorReport,
+    FeedMetadata,
+    FreshnessStat,
+    Indicator,
+    OverlapResult,
+)
 from ti_aggregator.overlap import analyze_overlap
-from ti_aggregator.reporter import write_html_report
+from ti_aggregator.reporter import generate_html_report, write_html_report
 from ti_aggregator.storage import IndicatorStore
 
 
@@ -282,6 +288,289 @@ def cmd_clear(args: argparse.Namespace) -> None:
     store.close()
 
 
+def _build_demo_data() -> tuple[AggregatorReport, list[Indicator]]:
+    """Build synthetic demo data for a sample HTML report.
+
+    Uses RFC 5737 IPs (192.0.2.x, 198.51.100.x, 203.0.113.x),
+    .test domains, and fictional hashes. All data is completely synthetic.
+    """
+    from datetime import timedelta
+
+    now = datetime.now(timezone.utc)
+
+    feeds_meta = [
+        FeedMetadata(
+            name="abuse-ch-urlhaus",
+            url="https://urlhaus.abuse.ch",
+            description="Malicious URL database from abuse.ch",
+            license="CC0",
+            last_fetch=now - timedelta(hours=1),
+            indicator_count=9,
+        ),
+        FeedMetadata(
+            name="otx-pulse",
+            url="https://otx.alienvault.com",
+            description="Open Threat Exchange community pulses",
+            license="MIT",
+            last_fetch=now - timedelta(hours=2),
+            indicator_count=8,
+        ),
+        FeedMetadata(
+            name="misp-warzone",
+            url="https://misp-project.org",
+            description="MISP threat sharing community feed",
+            license="CC-BY-SA",
+            last_fetch=now - timedelta(hours=3),
+            indicator_count=7,
+        ),
+        FeedMetadata(
+            name="blocklist-de",
+            url="https://blocklist.de",
+            description="Blocklist.de IP reputation feed",
+            license="MIT",
+            last_fetch=now - timedelta(hours=1),
+            indicator_count=6,
+        ),
+    ]
+
+    # Synthetic indicators with a mix of types and sources
+    indicators: list[Indicator] = [
+        # URLs from abuse-ch-urlhaus
+        Indicator(
+            type="url", value="http://evil.test/payload.exe",
+            source_feed="abuse-ch-urlhaus",
+            first_seen=now - timedelta(hours=3), last_seen=now - timedelta(hours=1),
+            tags=["malware", "dropper"], confidence=90,
+            threat_type="malware-distribution", malware_family="Emotet",
+            reference_url="https://urlhaus.abuse.ch",
+        ),
+        Indicator(
+            type="url", value="http://phish.test/login.html",
+            source_feed="abuse-ch-urlhaus",
+            first_seen=now - timedelta(hours=6), last_seen=now - timedelta(hours=2),
+            tags=["phishing"], confidence=85,
+            threat_type="phishing", malware_family=None,
+        ),
+        Indicator(
+            type="url", value="http://malware-cdn.test/stage2.bin",
+            source_feed="abuse-ch-urlhaus",
+            first_seen=now - timedelta(days=2), last_seen=now - timedelta(hours=4),
+            tags=["c2", "stage2"], confidence=92,
+            threat_type="malware-distribution", malware_family="QakBot",
+        ),
+        # Domains from otx-pulse
+        Indicator(
+            type="domain", value="c2-callback.test",
+            source_feed="otx-pulse",
+            first_seen=now - timedelta(days=1), last_seen=now - timedelta(hours=5),
+            tags=["c2", "apt"], confidence=80,
+            threat_type="c2", malware_family="Cobalt Strike",
+        ),
+        Indicator(
+            type="domain", value="data-exfil.test",
+            source_feed="otx-pulse",
+            first_seen=now - timedelta(days=3), last_seen=now - timedelta(hours=8),
+            tags=["exfiltration"], confidence=75,
+            threat_type="data-theft", malware_family=None,
+        ),
+        Indicator(
+            type="domain", value="phishing-kit.test",
+            source_feed="otx-pulse",
+            first_seen=now - timedelta(days=5), last_seen=now - timedelta(days=1),
+            tags=["phishing"], confidence=70,
+            threat_type="phishing", malware_family=None,
+        ),
+        Indicator(
+            type="domain", value="dga-resolve.test",
+            source_feed="otx-pulse",
+            first_seen=now - timedelta(days=10), last_seen=now - timedelta(days=3),
+            tags=["dga", "botnet"], confidence=65,
+            threat_type="c2", malware_family="Emotet",
+        ),
+        # IPs from blocklist-de (using RFC 5737 ranges)
+        Indicator(
+            type="ip", value="192.0.2.10",
+            source_feed="blocklist-de",
+            first_seen=now - timedelta(hours=2), last_seen=now - timedelta(minutes=30),
+            tags=["brute-force", "ssh"], confidence=95,
+            threat_type="brute-force", malware_family=None,
+        ),
+        Indicator(
+            type="ip", value="198.51.100.42",
+            source_feed="blocklist-de",
+            first_seen=now - timedelta(days=1), last_seen=now - timedelta(hours=6),
+            tags=["scanner"], confidence=88,
+            threat_type="scanning", malware_family=None,
+        ),
+        Indicator(
+            type="ip", value="203.0.113.7",
+            source_feed="blocklist-de",
+            first_seen=now - timedelta(days=4), last_seen=now - timedelta(days=1),
+            tags=["spam", "botnet"], confidence=72,
+            threat_type="spam", malware_family="Mirai",
+        ),
+        Indicator(
+            type="ip", value="192.0.2.55",
+            source_feed="blocklist-de",
+            first_seen=now - timedelta(days=8), last_seen=now - timedelta(days=2),
+            tags=["c2"], confidence=82,
+            threat_type="c2", malware_family="Cobalt Strike",
+        ),
+        Indicator(
+            type="ip", value="198.51.100.99",
+            source_feed="blocklist-de",
+            first_seen=now - timedelta(days=15), last_seen=now - timedelta(days=5),
+            tags=["exploit"], confidence=60,
+            threat_type="exploit", malware_family=None,
+        ),
+        # Hashes from misp-warzone
+        Indicator(
+            type="hash", value="a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4e5f67890",
+            source_feed="misp-warzone",
+            first_seen=now - timedelta(hours=4), last_seen=now - timedelta(hours=1),
+            tags=["ransomware"], confidence=95,
+            threat_type="ransomware", malware_family="LockBit",
+        ),
+        Indicator(
+            type="hash", value="dead0000beef0000dead0000beef0000dead0000beef0000dead0000beef0000",
+            source_feed="misp-warzone",
+            first_seen=now - timedelta(days=2), last_seen=now - timedelta(hours=12),
+            tags=["trojan"], confidence=88,
+            threat_type="trojan", malware_family="Emotet",
+        ),
+        Indicator(
+            type="hash", value="cafe0000babe0000cafe0000babe0000cafe0000babe0000cafe0000babe0000",
+            source_feed="misp-warzone",
+            first_seen=now - timedelta(days=6), last_seen=now - timedelta(days=2),
+            tags=["stealer"], confidence=78,
+            threat_type="infostealer", malware_family="RedLine",
+        ),
+        Indicator(
+            type="hash", value="1234abcd5678ef001234abcd5678ef001234abcd5678ef001234abcd5678ef00",
+            source_feed="misp-warzone",
+            first_seen=now - timedelta(days=12), last_seen=now - timedelta(days=4),
+            tags=["backdoor"], confidence=70,
+            threat_type="backdoor", malware_family="Cobalt Strike",
+        ),
+        # Cross-feed indicators (shared between feeds for overlap)
+        Indicator(
+            type="ip", value="192.0.2.10",
+            source_feed="misp-warzone",
+            first_seen=now - timedelta(hours=5), last_seen=now - timedelta(hours=2),
+            tags=["brute-force"], confidence=90,
+            threat_type="brute-force", malware_family=None,
+        ),
+        Indicator(
+            type="domain", value="c2-callback.test",
+            source_feed="abuse-ch-urlhaus",
+            first_seen=now - timedelta(days=1), last_seen=now - timedelta(hours=3),
+            tags=["c2"], confidence=85,
+            threat_type="c2", malware_family="Cobalt Strike",
+        ),
+        Indicator(
+            type="ip", value="203.0.113.7",
+            source_feed="otx-pulse",
+            first_seen=now - timedelta(days=3), last_seen=now - timedelta(days=1),
+            tags=["botnet"], confidence=68,
+            threat_type="spam", malware_family="Mirai",
+        ),
+        Indicator(
+            type="url", value="http://evil.test/payload.exe",
+            source_feed="misp-warzone",
+            first_seen=now - timedelta(hours=4), last_seen=now - timedelta(hours=2),
+            tags=["malware"], confidence=88,
+            threat_type="malware-distribution", malware_family="Emotet",
+        ),
+        Indicator(
+            type="hash", value="a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4e5f67890",
+            source_feed="abuse-ch-urlhaus",
+            first_seen=now - timedelta(hours=5), last_seen=now - timedelta(hours=2),
+            tags=["ransomware"], confidence=92,
+            threat_type="ransomware", malware_family="LockBit",
+        ),
+        # Additional indicators to reach ~25
+        Indicator(
+            type="url", value="http://exploit-kit.test/landing",
+            source_feed="abuse-ch-urlhaus",
+            first_seen=now - timedelta(days=7), last_seen=now - timedelta(days=3),
+            tags=["exploit-kit"], confidence=76,
+            threat_type="exploit-kit", malware_family=None,
+        ),
+        Indicator(
+            type="domain", value="fast-flux.test",
+            source_feed="otx-pulse",
+            first_seen=now - timedelta(days=20), last_seen=now - timedelta(days=10),
+            tags=["fast-flux", "botnet"], confidence=55,
+            threat_type="c2", malware_family="Mirai",
+        ),
+        Indicator(
+            type="ip", value="203.0.113.200",
+            source_feed="blocklist-de",
+            first_seen=now - timedelta(days=25), last_seen=now - timedelta(days=12),
+            tags=["proxy"], confidence=50,
+            threat_type="proxy", malware_family=None,
+        ),
+        Indicator(
+            type="hash", value="ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00ff00",
+            source_feed="misp-warzone",
+            first_seen=now - timedelta(days=18), last_seen=now - timedelta(days=8),
+            tags=["wiper"], confidence=85,
+            threat_type="wiper", malware_family=None,
+        ),
+    ]
+
+    # Deduplicated unique indicators (remove cross-feed duplicates by value)
+    seen_values: set[str] = set()
+    unique_indicators: list[Indicator] = []
+    for ind in indicators:
+        if ind.value not in seen_values:
+            seen_values.add(ind.value)
+            unique_indicators.append(ind)
+
+    # Type breakdown from unique indicators
+    type_counter: Counter[str] = Counter()
+    for ind in unique_indicators:
+        type_counter[ind.type] += 1
+
+    # Freshness stats per feed
+    freshness = [
+        FreshnessStat(feed="abuse-ch-urlhaus", total=9, last_24h=4, last_7d=3, last_30d=2, older=0),
+        FreshnessStat(feed="otx-pulse", total=8, last_24h=1, last_7d=3, last_30d=2, older=2),
+        FreshnessStat(feed="misp-warzone", total=7, last_24h=2, last_7d=2, last_30d=1, older=2),
+        FreshnessStat(feed="blocklist-de", total=6, last_24h=2, last_7d=1, last_30d=2, older=1),
+    ]
+
+    # Overlap results between feed pairs
+    overlaps = [
+        OverlapResult(
+            feed_a="abuse-ch-urlhaus", feed_b="misp-warzone",
+            shared_count=3, shared_percentage=25.0,
+            unique_to_a=6, unique_to_b=4,
+        ),
+        OverlapResult(
+            feed_a="otx-pulse", feed_b="blocklist-de",
+            shared_count=1, shared_percentage=8.3,
+            unique_to_a=7, unique_to_b=5,
+        ),
+        OverlapResult(
+            feed_a="abuse-ch-urlhaus", feed_b="otx-pulse",
+            shared_count=1, shared_percentage=7.1,
+            unique_to_a=8, unique_to_b=7,
+        ),
+    ]
+
+    report = AggregatorReport(
+        feeds=feeds_meta,
+        total_indicators=len(indicators),
+        unique_indicators=len(unique_indicators),
+        by_type=dict(type_counter.most_common()),
+        freshness=freshness,
+        overlaps=overlaps,
+    )
+
+    return report, unique_indicators
+
+
 def main() -> None:
     """Main entry point."""
     parser = argparse.ArgumentParser(
@@ -292,6 +581,10 @@ def main() -> None:
     parser.add_argument("--mock", action="store_true", help="Use mock feed data for testing")
     parser.add_argument("-o", "--output", default="./output", help="Output directory")
     parser.add_argument("-v", "--verbose", action="store_true", help="Verbose output")
+    parser.add_argument(
+        "--demo", action="store_true",
+        help="Generate a demo HTML report with synthetic data and exit",
+    )
 
     subparsers = parser.add_subparsers(dest="command", help="Command to run")
 
@@ -328,6 +621,14 @@ def main() -> None:
         logging.basicConfig(level=logging.DEBUG)
     else:
         logging.basicConfig(level=logging.INFO)
+
+    if args.demo:
+        report, demo_indicators = _build_demo_data()
+        html = generate_html_report(report, demo_indicators)
+        output_path = Path("demo-report.html")
+        output_path.write_text(html, encoding="utf-8")
+        print(f"Demo report written to {output_path}")
+        return
 
     commands = {
         "fetch": cmd_fetch,
