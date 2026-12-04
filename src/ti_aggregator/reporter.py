@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import math
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from jinja2 import Template
@@ -15,6 +16,172 @@ from ti_aggregator.models import (
     Indicator,
     OverlapResult,
 )
+
+_TYPE_COLORS = {
+    "url": "#3b82f6",
+    "domain": "#22c55e",
+    "ip": "#f59e0b",
+    "hash": "#a855f7",
+    "ipv4": "#f59e0b",
+    "sha256": "#a855f7",
+    "md5": "#c084fc",
+    "sha1": "#7c3aed",
+}
+
+
+def _build_pie_chart_svg(data: dict[str, int], size: int = 220) -> str:
+    """Build an inline SVG donut/pie chart."""
+    if not data:
+        return ""
+    total = sum(data.values())
+    if total == 0:
+        return ""
+
+    cx, cy, r = size // 2, size // 2, size // 2 - 20
+    circumference = 2 * math.pi * r
+    offset = 0
+    slices = []
+    legend = []
+
+    colors = list(_TYPE_COLORS.values()) + ["#06b6d4", "#ec4899", "#84cc16", "#f97316"]
+
+    for i, (label, value) in enumerate(data.items()):
+        pct = value / total
+        dash = pct * circumference
+        color = _TYPE_COLORS.get(label.lower(), colors[i % len(colors)])
+        slices.append(
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" '
+            f'stroke="{color}" stroke-width="36" '
+            f'stroke-dasharray="{dash:.1f} {circumference - dash:.1f}" '
+            f'stroke-dashoffset="{-offset:.1f}" '
+            f'transform="rotate(-90 {cx} {cy})"/>'
+        )
+        offset += dash
+        legend.append(
+            f'<text x="{size + 12}" y="{30 + i * 22}" fill="{color}" '
+            f'font-size="13" font-family="monospace">'
+            f'● {label} ({value}, {pct*100:.0f}%)</text>'
+        )
+
+    return (
+        f'<svg width="{size + 180}" height="{max(size, 30 + len(data) * 22)}" '
+        f'xmlns="http://www.w3.org/2000/svg">'
+        f'<circle cx="{cx}" cy="{cy}" r="{r - 18}" fill="#0d1117"/>'
+        + "".join(slices)
+        + f'<text x="{cx}" y="{cy + 6}" fill="#e6edf3" font-size="20" '
+        f'text-anchor="middle" font-family="monospace" font-weight="bold">{total}</text>'
+        + "".join(legend) + "</svg>"
+    )
+
+
+def _build_freshness_stacked_svg(freshness: list[FreshnessStat], width: int = 500) -> str:
+    """Build a horizontal stacked bar chart for feed freshness."""
+    if not freshness:
+        return ""
+    bar_h = 28
+    gap = 6
+    label_w = 120
+    chart_w = width - label_w - 10
+    total_h = len(freshness) * (bar_h + gap) + gap + 30
+
+    colors = {"24h": "#22c55e", "7d": "#3b82f6", "30d": "#f59e0b", "older": "#6b7280"}
+    lines = [
+        f'<svg width="{width}" height="{total_h}" xmlns="http://www.w3.org/2000/svg">'
+    ]
+
+    # legend
+    lx = label_w
+    for label, color in colors.items():
+        lines.append(
+            f'<rect x="{lx}" y="2" width="12" height="12" rx="2" fill="{color}"/>'
+            f'<text x="{lx + 16}" y="13" fill="#8b949e" font-size="11" '
+            f'font-family="monospace">{label}</text>'
+        )
+        lx += 70
+
+    y = 28
+    for stat in freshness:
+        total = stat.total or 1
+        lines.append(
+            f'<text x="{label_w - 8}" y="{y + bar_h - 10}" fill="#ccc" '
+            f'font-size="12" text-anchor="end" font-family="monospace">'
+            f'{stat.feed[:14]}</text>'
+        )
+        x = label_w
+        for bucket, color in [
+            (stat.last_24h, colors["24h"]),
+            (stat.last_7d, colors["7d"]),
+            (stat.last_30d, colors["30d"]),
+            (stat.older, colors["older"]),
+        ]:
+            w = int((bucket / total) * chart_w)
+            if w > 0:
+                lines.append(
+                    f'<rect x="{x}" y="{y}" width="{w}" height="{bar_h - 4}" '
+                    f'rx="3" fill="{color}" opacity="0.85"/>'
+                )
+                if w > 20:
+                    lines.append(
+                        f'<text x="{x + w // 2}" y="{y + bar_h - 11}" fill="#fff" '
+                        f'font-size="10" text-anchor="middle" font-family="monospace">'
+                        f'{bucket}</text>'
+                    )
+                x += w
+        y += bar_h + gap
+
+    lines.append("</svg>")
+    return "\n".join(lines)
+
+
+def _build_overlap_matrix_svg(overlaps: list[OverlapResult], size: int = 50) -> str:
+    """Build a visual overlap matrix as SVG."""
+    if not overlaps:
+        return ""
+    feeds = sorted(set(o.feed_a for o in overlaps) | set(o.feed_b for o in overlaps))
+    n = len(feeds)
+    if n < 2:
+        return ""
+
+    idx = {f: i for i, f in enumerate(feeds)}
+    label_w = 110
+    total = label_w + n * size + 10
+    total_h = label_w + n * size + 10
+
+    lines = [f'<svg width="{total}" height="{total_h}" xmlns="http://www.w3.org/2000/svg">']
+
+    for i, f in enumerate(feeds):
+        lines.append(
+            f'<text x="{label_w + i * size + size // 2}" y="{label_w - 6}" '
+            f'fill="#8b949e" font-size="10" text-anchor="middle" '
+            f'font-family="monospace" transform="rotate(-40 {label_w + i * size + size // 2},{label_w - 6})">'
+            f'{f[:12]}</text>'
+        )
+        lines.append(
+            f'<text x="{label_w - 6}" y="{label_w + i * size + size // 2 + 4}" '
+            f'fill="#8b949e" font-size="10" text-anchor="end" font-family="monospace">'
+            f'{f[:12]}</text>'
+        )
+
+    for ov in overlaps:
+        a, b = idx.get(ov.feed_a), idx.get(ov.feed_b)
+        if a is None or b is None:
+            continue
+        pct = ov.shared_percentage
+        intensity = min(255, int(pct * 2.55))
+        color = f"rgb({intensity}, {255 - intensity}, 100)"
+        for (r, c) in [(a, b), (b, a)]:
+            x = label_w + c * size
+            y = label_w + r * size
+            lines.append(
+                f'<rect x="{x}" y="{y}" width="{size - 2}" height="{size - 2}" '
+                f'rx="4" fill="{color}" opacity="0.7"/>'
+                f'<text x="{x + size // 2 - 1}" y="{y + size // 2 + 4}" '
+                f'fill="#fff" font-size="11" text-anchor="middle" font-family="monospace">'
+                f'{pct:.0f}%</text>'
+            )
+
+    lines.append("</svg>")
+    return "\n".join(lines)
 
 _HTML_TEMPLATE = Template("""\
 <!DOCTYPE html>
@@ -68,16 +235,19 @@ tr:hover { background: rgba(88, 166, 255, 0.05); }
 </div>
 
 <h2>Indicators by Type</h2>
-<table>
-<tr><th>Type</th><th>Count</th><th>Distribution</th></tr>
-{% for ioc_type, count in report.by_type.items() %}
-<tr>
-    <td>{{ ioc_type }}</td>
-    <td>{{ count }}</td>
-    <td><span class="bar" style="width: {{ (count / max_type_count * 300) | int }}px"></span></td>
-</tr>
-{% endfor %}
-</table>
+<div style="display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap;">
+  <div>{{ type_pie_chart }}</div>
+  <div><table>
+  <tr><th>Type</th><th>Count</th><th>Distribution</th></tr>
+  {% for ioc_type, count in report.by_type.items() %}
+  <tr>
+      <td>{{ ioc_type }}</td>
+      <td>{{ count }}</td>
+      <td><span class="bar" style="width: {{ (count / max_type_count * 300) | int }}px"></span></td>
+  </tr>
+  {% endfor %}
+  </table></div>
+</div>
 
 <h2>Feed Summary</h2>
 <table>
@@ -92,7 +262,8 @@ tr:hover { background: rgba(88, 166, 255, 0.05); }
 {% endfor %}
 </table>
 
-<h2>Freshness</h2>
+<h2>Feed Freshness</h2>
+<div style="margin-bottom:16px;">{{ freshness_chart }}</div>
 <table>
 <tr><th>Feed</th><th>Total</th><th>Last 24h</th><th>Last 7d</th><th>Last 30d</th><th>Older</th></tr>
 {% for stat in report.freshness %}
@@ -109,6 +280,9 @@ tr:hover { background: rgba(88, 166, 255, 0.05); }
 
 {% if report.overlaps %}
 <h2>Feed Overlap</h2>
+{% if overlap_matrix %}
+<div style="margin-bottom:16px;">{{ overlap_matrix }}</div>
+{% endif %}
 <table>
 <tr><th>Feed A</th><th>Feed B</th><th>Shared</th><th>Overlap %</th><th>Unique to A</th><th>Unique to B</th></tr>
 {% for ov in report.overlaps %}
@@ -154,12 +328,19 @@ def generate_html_report(
 
     max_type_count = max(report.by_type.values()) if report.by_type else 1
 
+    type_pie = _build_pie_chart_svg(report.by_type)
+    freshness_chart = _build_freshness_stacked_svg(report.freshness)
+    overlap_matrix = _build_overlap_matrix_svg(report.overlaps) if report.overlaps else ""
+
     return _HTML_TEMPLATE.render(
         report=report,
         timestamp=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         top_family=top_family,
         top_families=top_families,
         max_type_count=max_type_count,
+        type_pie_chart=type_pie,
+        freshness_chart=freshness_chart,
+        overlap_matrix=overlap_matrix,
     )
 
 
