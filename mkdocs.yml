@@ -1,0 +1,30 @@
+site_name: Threat Intelligence Aggregator
+site_url: https://rumaiiis.github.io/threat-intel-aggregator
+repo_url: https://github.com/rumaiiis/threat-intel-aggregator
+repo_name: rumaiiis/threat-intel-aggregator
+
+theme:
+  name: material
+  palette:
+    scheme: slate
+    primary: green
+    accent: green
+  features:
+    - navigation.sections
+    - navigation.expand
+    - content.code.copy
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Usage: usage.md
+  - Architecture: architecture.md
+  - API Reference: api.md
+  - Contributing: contributing.md
+
+markdown_extensions:
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - admonition
+  - toc:
+      permalink: true

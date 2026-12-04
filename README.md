@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/rumaiiis/threat-intel-aggregator/actions/workflows/ci.yml/badge.svg)](https://github.com/rumaiiis/threat-intel-aggregator/actions/workflows/ci.yml)
 
-![Python](https://img.shields.io/badge/python-3.9%2B-blue?style=flat-square) ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
+![Python](https://img.shields.io/badge/python-3.9%2B-blue?style=flat-square) ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square) [![Docs](https://img.shields.io/badge/docs-mkdocs-blue?style=flat-square)](https://rumaiiis.github.io/threat-intel-aggregator)
 
 Pulls IOCs from 4 free threat feeds, security advisories from 42 RSS sources, and ADGM/UAE regulatory alerts. Deduplicates everything, scores relevance, caches in SQLite, and spits out weekly digests, IOC exports (STIX 2.1, Sentinel TI, CSV), and overlap analysis.
 

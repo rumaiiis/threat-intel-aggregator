@@ -21,3 +21,9 @@ clean:
 	find . -type d -name __pycache__ -exec rm -rf {} +
 	find . -type f -name "*.pyc" -delete
 	rm -rf .pytest_cache .mypy_cache dist build *.egg-info output/
+
+docs:
+	mkdocs serve
+
+docs-deploy:
+	mkdocs gh-deploy --force
