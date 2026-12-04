@@ -13,8 +13,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from ti_aggregator.aging import age_label, classify_staleness, decay_confidence
+from ti_aggregator.correlator import correlate_indicators, print_correlation_report
 from ti_aggregator.dedup import deduplicate
 from ti_aggregator.digest import build_digest, write_digest
+from ti_aggregator.threat_profiler import profile_indicators, print_profiles
 from ti_aggregator.exporters import export_csv, export_sentinel_csv, export_stix
 from ti_aggregator.feeds import ALL_FEEDS
 from ti_aggregator.feeds.adgm import ADGMCollector
@@ -272,6 +274,34 @@ def cmd_digest(args: argparse.Namespace) -> None:
     print(f"  Total: {report.total_entries} entries")
     for p in paths:
         print(f"  Output: {p}")
+
+
+def cmd_correlate(args: argparse.Namespace) -> None:
+    """Correlate IOCs across feeds to find infrastructure clusters."""
+    store = _get_store(args)
+    indicators = store.get_all_unique()
+    store.close()
+
+    if not indicators:
+        print("No indicators in cache. Run 'fetch' first.")
+        return
+
+    report = correlate_indicators(indicators)
+    print_correlation_report(report)
+
+
+def cmd_profile(args: argparse.Namespace) -> None:
+    """Profile threat actors from cached indicators."""
+    store = _get_store(args)
+    indicators = store.get_all_unique()
+    store.close()
+
+    if not indicators:
+        print("No indicators in cache. Run 'fetch' first.")
+        return
+
+    profiles = profile_indicators(indicators)
+    print_profiles(profiles)
 
 
 def cmd_clear(args: argparse.Namespace) -> None:
@@ -911,6 +941,9 @@ def main() -> None:
     watch_parser.add_argument("--alert-confidence", type=int, default=80, help="Alert threshold (default: 80)")
     watch_parser.add_argument("--feed", help="Watch a specific feed only")
 
+    subparsers.add_parser("correlate", help="Correlate IOCs across feeds into infrastructure clusters")
+    subparsers.add_parser("profile", help="Profile threat actors from cached indicators")
+
     clear_parser = subparsers.add_parser("clear", help="Clear indicator cache")
     clear_parser.add_argument("--feed", help="Clear a specific feed")
     clear_parser.add_argument("--articles", action="store_true", help="Clear all articles")
@@ -942,6 +975,8 @@ def main() -> None:
         "hunt": cmd_hunt,
         "timeline": cmd_timeline,
         "watch": cmd_watch,
+        "correlate": cmd_correlate,
+        "profile": cmd_profile,
         "clear": cmd_clear,
     }
 
