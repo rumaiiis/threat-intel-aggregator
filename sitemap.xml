@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+         <loc>https://rumaiiis.github.io/threat-intel-aggregator/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://rumaiiis.github.io/threat-intel-aggregator/api/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://rumaiiis.github.io/threat-intel-aggregator/architecture/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://rumaiiis.github.io/threat-intel-aggregator/contributing/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://rumaiiis.github.io/threat-intel-aggregator/getting-started/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+    <url>
+         <loc>https://rumaiiis.github.io/threat-intel-aggregator/usage/</loc>
+         <lastmod>2026-12-04</lastmod>
+    </url>
+</urlset>
