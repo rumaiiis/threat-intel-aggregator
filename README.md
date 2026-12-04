@@ -2,115 +2,15 @@
 
 [![CI](https://github.com/rumaiiis/threat-intel-aggregator/actions/workflows/ci.yml/badge.svg)](https://github.com/rumaiiis/threat-intel-aggregator/actions/workflows/ci.yml)
 
-> **Status:** v0.3.0 -- IOC feeds, RSS advisory aggregation, ADGM/UAE advisory scraping, weekly threat digest, 167 tests passing
+Pulls IOCs from 4 free threat feeds, security advisories from 42 RSS sources, and ADGM/UAE regulatory alerts. Deduplicates everything, scores relevance, caches in SQLite, and spits out weekly digests, IOC exports (STIX 2.1, Sentinel TI, CSV), and overlap analysis.
 
-Aggregate IOCs from free threat intelligence feeds, security advisories from 42 vendor RSS feeds, and ADGM/UAE Cyber Security Council alerts. Deduplicate, score by relevance, classify into threat categories, cache in SQLite, and generate weekly threat landscape digests in HTML and plain text. Export IOC lists as STIX 2.1, Microsoft Sentinel TI format, or plain CSV.
+No API keys required for the core feeds. Works fully offline in mock mode.
 
-## Overview
+## Why
 
-Security operations teams subscribe to multiple threat intelligence feeds and vendor advisories, but managing them manually leads to duplicate indicators, stale data, missed advisories, and no visibility into which feeds actually overlap. This tool automates:
+I got tired of checking the same feeds manually every week and copy-pasting IOCs into spreadsheets. Half the indicators overlap between feeds, stale data piles up, and there's no easy way to see which sources actually add unique value. So I built this.
 
-1. **IOC collection** from free public feeds with deduplication, freshness tracking, and SIEM-ready export
-2. **RSS advisory aggregation** from 42 security vendor blogs and advisory feeds with relevance scoring
-3. **ADGM/UAE advisory scraping** with PDF download, text extraction, and CVE correlation
-4. **Weekly threat digest generation** with articles classified into Threat Landscape, AI Threats, and AI SOC categories
-
-## Features
-
-### IOC Aggregation
-- Pull IOCs from free public feeds (URLhaus, ThreatFox, Feodo Tracker, AlienVault OTX)
-- SQLite cache with upsert logic (merge tags, track first/last seen, keep highest confidence)
-- Deduplication engine with value normalisation (case, trailing slashes, leading zeros)
-- Feed overlap analysis showing shared and unique indicators per feed pair
-- Freshness tracking: indicators bucketed by age (24h, 7d, 30d, older)
-- Export to STIX 2.1 bundle, Microsoft Sentinel TI CSV, or plain CSV
-- Optional enrichment via VirusTotal and AbuseIPDB (API keys as environment variables)
-- Dark-themed HTML summary report with type distribution, overlap matrix, and top malware families
-
-### RSS Advisory Aggregation
-- 42 preconfigured security vendor RSS feeds (see full list below)
-- ADGM/UAE Cyber Security Council advisory scraper (HTML parsing, PDF download, text extraction)
-- Automatic relevance scoring: CVEs, advisories, exploits rank high; marketing and noise rank low
-- CVE extraction from article titles and bodies
-- Deduplication by URL, CVE overlap, and title similarity (Jaccard)
-- Article classification: normal security, AI threats, AI SOC
-- SQLite-backed article storage with date range and section filters
-
-### Weekly Threat Digest
-- Automated digest generation from stored articles
-- Three sections: Threat Landscape, AI Threat Landscape, AI SOC
-- Output as HTML (dark-themed) and/or plain text
-- Numbered entries with source attribution and reference links
-- Configurable reporting period and minimum relevance score
-- Mock feed mode for testing and demonstration without network access
-
-## Architecture
-
-```mermaid
-graph TD
-    subgraph "IOC Feeds"
-        A1[URLhaus] --> F[Fetcher]
-        A2[ThreatFox] --> F
-        A3[Feodo Tracker] --> F
-        A4[OTX] --> F
-        A5[Mock Feed] --> F
-    end
-
-    subgraph "RSS Feeds (42)"
-        R1[Vendor Advisories] --> RC[RSS Collector]
-        R2[Security Blogs] --> RC
-        R3[PSIRT Feeds] --> RC
-        R4[Research Blogs] --> RC
-    end
-
-    subgraph "Regional Advisories"
-        G1[ADGM/UAE CSC] --> GC[ADGM Collector]
-    end
-
-    F --> D[Deduplicator]
-    D --> S[(SQLite Cache)]
-    S --> E[Enricher<br/>VT / AbuseIPDB]
-    S --> X1[STIX 2.1 Export]
-    S --> X2[Sentinel TI CSV]
-    S --> X3[Plain CSV]
-    S --> OV[Overlap Analyzer]
-    S --> RPT[HTML IOC Report]
-
-    RC --> SC[Scorer + Classifier]
-    GC --> SC
-    SC --> AD[Article Dedup]
-    AD --> S
-    S --> DG[Digest Generator]
-    DG --> DH[HTML Digest]
-    DG --> DT[Text Digest]
-```
-
-## Supported Feeds
-
-### IOC Feeds
-
-| Feed | URL | API Key | IOC Types | License |
-| --- | --- | --- | --- | --- |
-| URLhaus | urlhaus.abuse.ch | Not required | URLs | CC0 1.0 |
-| ThreatFox | threatfox.abuse.ch | Not required | Hashes, domains, URLs, IPs | CC0 1.0 |
-| Feodo Tracker | feodotracker.abuse.ch | Not required | IPv4 (C2) | CC0 1.0 |
-| AlienVault OTX | otx.alienvault.com | Required (OTX_API_KEY) | IPs, domains, URLs, hashes | MIT |
-
-### RSS Advisory Feeds (42 sources)
-
-Vendor advisories and security research blogs aggregated for the weekly digest:
-
-| Category | Sources |
-| --- | --- |
-| **PSIRT / Advisories** | Microsoft MSRC, Cisco PSIRT, Fortinet PSIRT, Palo Alto, VMware, Ubuntu, Red Hat |
-| **Vendor Research** | CrowdStrike, Mandiant, Cisco Talos, Check Point, Trend Micro, ESET, Rapid7, Tenable, Qualys, Huntress, Wiz |
-| **News / Analysis** | BleepingComputer, The Hacker News, Dark Reading, KrebsOnSecurity, CyberScoop, Help Net Security, Cybersecurity News |
-| **Government** | NCSC UK, NIST Cybersecurity Insights, ADGM/UAE Cyber Security Council |
-| **AI Security** | Intezer, Dropzone AI, Torq, Radiant Security, Hugging Face, Trail of Bits |
-| **Exploit / Vuln** | Exploit-DB, Vulners, FortiGuard Threat Signal, FortiGuard IR |
-| **Platform** | Google Security Blog, Microsoft Security Blog, OWASP |
-
-## Installation
+## Install
 
 ```bash
 git clone https://github.com/rumaiiis/threat-intel-aggregator.git
@@ -120,45 +20,30 @@ pip install -e .
 
 ## Usage
 
-### Fetch indicators (mock mode for demo)
+### IOC collection
 
 ```bash
+# try it out with synthetic data first
 ti-aggregator --mock fetch
-```
 
-### Fetch from live feeds
-
-```bash
+# pull from live feeds
 ti-aggregator fetch
 ti-aggregator fetch --feed urlhaus
-```
 
-### View statistics
-
-```bash
+# see what you've got
 ti-aggregator stats
 ```
 
-Sample output:
-
-```
-Total indicators: 20
-Unique (type+value): 20
-
-Feed                    Count
-------------------------------
-mock                       20
-
-Feed            Total    24h     7d    30d  Older
---------------------------------------------------
-mock               20     20      0      0      0
-```
-
-### Export indicators
+### Export
 
 ```bash
+# STIX 2.1 bundle
 ti-aggregator export --format stix -o ./output
+
+# Microsoft Sentinel threat intelligence CSV
 ti-aggregator export --format sentinel -o ./output
+
+# plain CSV
 ti-aggregator export --format csv -o ./output
 ```
 
@@ -168,129 +53,127 @@ ti-aggregator export --format csv -o ./output
 ti-aggregator overlap
 ```
 
-Sample output:
+Shows shared and unique indicators between each feed pair. Useful for deciding whether a feed is worth keeping.
 
-```
-Feed A          Feed B           Shared    Overlap   Unique A   Unique B
-----------------------------------------------------------------------
-mock            mock-b                3      13.6%         17          2
+### RSS advisories + weekly digest
+
+```bash
+# fetch from all 42 RSS feeds + ADGM advisories
+ti-aggregator rss-fetch
+
+# fetch and generate digest in one step
+ti-aggregator digest --fetch -o ./output
+
+# html only, last 14 days, skip ADGM
+ti-aggregator digest --fetch --days 14 --format html --no-adgm -o ./output
 ```
 
-### Generate HTML report
+The digest splits articles into three sections:
+- **Threat Landscape** -- vendor advisories, CVEs, active exploits, campaigns, ADGM/UAE alerts
+- **AI Threat Landscape** -- prompt injection, model poisoning, adversarial ML, AI supply chain
+- **AI SOC** -- agentic SOC operations, autonomous triage, AI-driven detection
+
+### HTML IOC report
 
 ```bash
 ti-aggregator report -o ./output
 ```
 
-### Fetch RSS security advisories and UAE/ADGM alerts
+Generates a report with type distribution, feed overlap matrix, freshness breakdown, and top malware families.
 
-```bash
-# Fetch from all 42 RSS feeds + ADGM advisories (last 7 days)
-ti-aggregator rss-fetch
+## Architecture
 
-# Fetch with custom lookback period and relevance threshold
-ti-aggregator rss-fetch --days 14 --min-score 5
+```
+IOC Feeds (URLhaus, ThreatFox, Feodo, OTX)
+    └──> Fetcher ──> Deduplicator ──> SQLite Cache
+                                        ├── STIX 2.1 / Sentinel TI / CSV export
+                                        ├── Overlap analyzer
+                                        ├── Enricher (VT / AbuseIPDB, optional)
+                                        └── HTML IOC report
 
-# Skip ADGM scraping (RSS only)
-ti-aggregator rss-fetch --no-adgm
+RSS Feeds (42 sources) + ADGM Scraper
+    └──> Scorer + Classifier ──> Article Dedup ──> SQLite
+                                                     └── Digest Generator ──> HTML / Text
 ```
 
-### Generate weekly threat digest
+## IOC feeds
+
+| Feed | Auth | IOC types |
+|------|------|-----------|
+| URLhaus | None | URLs |
+| ThreatFox | None | Hashes, domains, URLs, IPs |
+| Feodo Tracker | None | IPv4 (C2 servers) |
+| AlienVault OTX | Free API key | IPs, domains, URLs, hashes |
+
+## RSS sources (42)
+
+**PSIRT/Advisories:** Microsoft MSRC, Cisco PSIRT, Fortinet PSIRT, Palo Alto, VMware, Ubuntu, Red Hat
+
+**Vendor Research:** CrowdStrike, Mandiant, Cisco Talos, Check Point, Trend Micro, ESET, Rapid7, Tenable, Qualys, Huntress, Wiz
+
+**News:** BleepingComputer, The Hacker News, Dark Reading, KrebsOnSecurity, CyberScoop, Help Net Security, Cybersecurity News
+
+**Government:** NCSC UK, NIST Cybersecurity Insights, ADGM/UAE Cyber Security Council
+
+**AI Security:** Intezer, Dropzone AI, Torq, Radiant Security, Hugging Face, Trail of Bits
+
+**Exploit/Vuln:** Exploit-DB, Vulners, FortiGuard Threat Signal, FortiGuard IR
+
+**Platform:** Google Security Blog, Microsoft Security Blog, OWASP
+
+## Enrichment (optional)
 
 ```bash
-# Generate from cached articles
-ti-aggregator digest -o ./output
-
-# Fetch fresh articles (RSS + ADGM) and generate in one step
-ti-aggregator digest --fetch -o ./output
-
-# HTML only, last 14 days, no ADGM
-ti-aggregator digest --fetch --days 14 --format html --no-adgm -o ./output
+export VT_API_KEY="your-key"
+export ABUSEIPDB_API_KEY="your-key"
+export OTX_API_KEY="your-key"
 ```
 
-Sample digest sections:
-- **Threat Landscape** -- vendor advisories, CVEs, active exploits, campaigns, UAE/ADGM alerts
-- **AI Threat Landscape** -- prompt injection, model poisoning, adversarial ML, AI supply chain
-- **AI SOC** -- agentic SOC operations, autonomous triage, AI-driven detection
+Everything works without keys. Enrichment adds VT detection counts and AbuseIPDB confidence scores when available.
 
-### Clear cache
+## Export formats
 
-```bash
-ti-aggregator clear --feed urlhaus
-ti-aggregator clear --articles
-ti-aggregator clear --all
-```
+**STIX 2.1** -- standard indicator patterns (`[ipv4-addr:value = '...']`, `[url:value = '...']`, etc.)
 
-## Export Formats
+**Sentinel TI CSV** -- ready for Microsoft Sentinel threat intelligence upload (IndicatorType, IndicatorValue, ExpirationDateTime, Severity, Confidence)
 
-### STIX 2.1
+**Plain CSV** -- type, value, source, first_seen, last_seen, tags, confidence, threat_type, malware_family
 
-Standard STIX 2.1 bundle with proper indicator patterns:
+## How dedup works
 
-- IPv4: `[ipv4-addr:value = '...']`
-- Domain: `[domain-name:value = '...']`
-- URL: `[url:value = '...']`
-- SHA-256: `[file:hashes.'SHA-256' = '...']`
-
-### Sentinel TI CSV
-
-CSV format compatible with Microsoft Sentinel threat intelligence upload, with columns for IndicatorType, IndicatorValue, ExpirationDateTime, Severity, and Confidence.
-
-### Plain CSV
-
-Simple CSV with columns: type, value, source, first_seen, last_seen, tags, confidence, threat_type, malware_family.
-
-## Enrichment
-
-Optional API-based enrichment. Set environment variables to enable:
-
-```bash
-export VT_API_KEY="your-virustotal-api-key"
-export ABUSEIPDB_API_KEY="your-abuseipdb-api-key"
-export OTX_API_KEY="your-otx-api-key"
-```
-
-The tool works fully offline without any API keys. Enrichment adds detection counts and abuse scores when keys are available.
+Indicators are normalised (lowercase, strip trailing slashes, remove leading zeros from IPs) before comparison. On upsert, tags merge, confidence takes the highest value, and first/last seen timestamps are updated. Articles dedup by URL, CVE overlap, and Jaccard title similarity.
 
 ## Limitations
 
-1. **No real-time streaming.** The tool fetches snapshots from feed APIs. For continuous ingestion, run `fetch` on a schedule (cron or similar).
-
-2. **Feed API changes.** Free feeds may change their API format or rate limits without notice. The connectors handle common errors but may need updates if APIs change significantly.
-
-3. **OTX requires signup.** The AlienVault OTX feed needs a free API key from otx.alienvault.com. The other three feeds need no authentication.
-
-4. **Enrichment rate limits.** VirusTotal free tier allows 4 requests per minute. The enricher adds delays between calls but does not track quota across runs.
-
-5. **SQLite single-writer.** The SQLite cache does not support concurrent writes from multiple processes. Run one instance at a time.
+- Fetches snapshots, not real-time streams. Run on a cron schedule for continuous collection.
+- Free feed APIs can change format or rate limits without notice.
+- VT free tier is 4 req/min. The enricher adds delays but doesn't track quota across runs.
+- SQLite single-writer. Run one instance at a time.
 
 ## Roadmap
 
-- [x] Feed connectors for URLhaus, ThreatFox, Feodo Tracker, OTX
-- [x] SQLite cache with upsert and freshness tracking
-- [x] Deduplication with value normalisation
+- [x] URLhaus, ThreatFox, Feodo Tracker, OTX connectors
+- [x] SQLite cache with dedup and freshness tracking
+- [x] STIX 2.1, Sentinel TI, CSV export
+- [x] 42 RSS feeds with relevance scoring
+- [x] ADGM/UAE advisory scraper
+- [x] Weekly threat digest (HTML + text)
 - [x] Feed overlap analysis
-- [x] STIX 2.1, Sentinel TI, and CSV export
-- [x] HTML summary report
-- [x] RSS advisory aggregation (42 security feeds)
-- [x] ADGM/UAE Cyber Security Council advisory scraper
-- [x] Relevance scoring and article classification
-- [x] Weekly threat landscape digest (HTML + text)
-- [ ] Additional IOC feeds (PhishTank, OpenPhish, C2IntelFeeds)
-- [ ] Scheduled fetch with built-in cron support
-- [ ] TAXII 2.1 server mode for downstream consumers
-- [ ] Indicator aging and automatic expiry
-- [ ] MISP integration for bidirectional sync
-- [ ] Email delivery for weekly digests
-- [ ] WordPress/CMS push for digest publishing
+- [ ] PhishTank, OpenPhish, C2IntelFeeds
+- [ ] Built-in cron scheduler
+- [ ] TAXII 2.1 server mode
+- [ ] Indicator aging and auto-expiry
+- [ ] MISP bidirectional sync
 
-## Tech Stack
+## See also
 
-Python, SQLite, requests, Jinja2, STIX 2.1
+- [phish-analyzer](https://github.com/rumaiiis/phish-analyzer) -- phishing email triage and IOC extraction
+- [yara-forge](https://github.com/rumaiiis/yara-forge) -- YARA rule development workbench
+- [security-toolkit-demo](https://github.com/rumaiiis/security-toolkit-demo) -- integration demos showing these tools working together
 
 ## Author
 
-**Rumais PP** -- Cyber Threat Detection Engineer -- [rumaiiis.github.io](https://rumaiiis.github.io) -- [LinkedIn](https://www.linkedin.com/in/rumais-pp)
+**Rumais PP** -- Detection Engineer & Incident Responder -- [rumaiiis.github.io](https://rumaiiis.github.io) -- [LinkedIn](https://www.linkedin.com/in/rumais-pp)
 
 ## License
 
