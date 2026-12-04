@@ -1,0 +1,124 @@
+$ ti-aggregator fetch
+
+[*] Fetching URLhaus... 847 indicators (412 new, 435 updated)
+[*] Fetching ThreatFox... 1,203 indicators (589 new, 614 updated)
+[*] Fetching Feodo Tracker... 312 indicators (28 new, 284 updated)
+[*] Fetching AlienVault OTX... skipped (no API key)
+
+Summary:
+  Total indicators in cache: 2,891
+  New this run:              1,029
+  Updated:                   1,333
+  Deduplication:             127 merged (value normalization)
+
+Type distribution:
+  url        1,247  (43.1%)
+  hash_md5     623  (21.6%)
+  hash_sha256  412  (14.3%)
+  domain       318  (11.0%)
+  ipv4         291  (10.1%)
+
+Freshness:
+  Last 24h:    1,029  (35.6%)
+  Last 7d:       843  (29.2%)
+  Last 30d:      612  (21.2%)
+  Older:         407  (14.1%)
+
+
+$ ti-aggregator overlap
+
+Feed Overlap Analysis
+=====================
+
+                   URLhaus   ThreatFox   Feodo
+  URLhaus            --        14.2%      3.1%
+  ThreatFox        14.2%        --        8.7%
+  Feodo             3.1%       8.7%        --
+
+Unique indicators per feed:
+  URLhaus:     724  (85.5% unique)
+  ThreatFox:   931  (77.4% unique)
+  Feodo:       271  (86.9% unique)
+
+Overlap is mostly in C2 IP addresses shared between ThreatFox and Feodo.
+URLhaus contributes the most unique URLs.
+
+
+$ ti-aggregator rss-fetch
+
+[*] Fetching 42 RSS feeds...
+  Microsoft MSRC          12 articles (4 new)
+  Cisco PSIRT              8 articles (2 new)
+  CrowdStrike Blog         6 articles (3 new)
+  Mandiant Blog            4 articles (1 new)
+  BleepingComputer        18 articles (7 new)
+  The Hacker News         22 articles (9 new)
+  NCSC UK                  5 articles (2 new)
+  ...
+  (35 more feeds)
+
+[*] Fetching ADGM/UAE advisories... 3 new advisories
+[*] Scoring relevance... done
+[*] Deduplicating articles... 8 duplicates removed
+
+Summary:
+  Total articles cached: 1,847
+  New this run:          142
+  Duplicates removed:    8
+
+
+$ ti-aggregator digest --fetch --days 7 -o ./output
+
+[*] Fetching feeds... done
+[*] Generating weekly digest (last 7 days)
+
+Classified 142 articles:
+  Threat Landscape:   98 articles
+  AI Threats:         26 articles
+  AI SOC:             18 articles
+
+Top stories by relevance score:
+  [98] Critical RCE in FortiOS (CVE-2026-XXXXX) actively exploited
+  [95] Microsoft patches 4 zero-days in December Patch Tuesday
+  [91] New ransomware variant targets VMware ESXi via SSH tunnel
+  [87] CISA adds 3 vulnerabilities to KEV catalog
+  [84] Supply chain attack via compromised npm package
+
+[+] HTML digest:  output/weekly-digest.html
+[+] Text digest:  output/weekly-digest.txt
+
+
+$ ti-aggregator export --format stix -o ./output
+
+[*] Exporting 2,891 indicators as STIX 2.1 bundle...
+[+] Written to: output/stix-bundle.json
+    Bundle contains:
+      2,891 indicator objects
+      47 malware objects
+      12 threat-actor objects
+      3,214 relationship objects
+    Total size: 4.2 MB
+
+
+$ ti-aggregator stats
+
+Cache Statistics
+================
+Database: ~/.ti-aggregator/cache.db (12.8 MB)
+Total IOCs: 2,891
+Total articles: 1,847
+
+IOC sources:
+  URLhaus:      847
+  ThreatFox:    1,203
+  Feodo:        312
+  OTX:          529 (from previous runs)
+
+Top malware families:
+  1. Emotet          124 indicators
+  2. QakBot           98 indicators
+  3. IcedID           76 indicators
+  4. RedLine          63 indicators
+  5. AsyncRAT         51 indicators
+
+Last fetch: 2026-12-04 09:15:22 UTC
