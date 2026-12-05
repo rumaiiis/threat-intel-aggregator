@@ -7,13 +7,27 @@ name = "threat-intel-aggregator"
 version = "0.3.0"
 description = "Threat intelligence aggregator with IOC feeds, RSS security advisory collection, and weekly threat digest generation"
 requires-python = ">=3.11"
+readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Rumais PP"}]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+]
 dependencies = [
     "requests>=2.31",
     "pyyaml>=6.0",
     "jinja2>=3.1",
 ]
+
+[project.urls]
+Homepage = "https://github.com/rumaiiis/threat-intel-aggregator"
+Repository = "https://github.com/rumaiiis/threat-intel-aggregator"
+Documentation = "https://rumaiiis.github.io/threat-intel-aggregator"
+Issues = "https://github.com/rumaiiis/threat-intel-aggregator/issues"
 
 [project.scripts]
 ti-aggregator = "ti_aggregator.cli:main"
