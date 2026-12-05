@@ -26,7 +26,7 @@ jobs:
 
       - name: Fetch RSS feeds and generate digest
         run: |
-          PYTHONPATH=src python -m ti_aggregator.cli digest --fetch --format all -o ./output
+          PYTHONPATH=src python -m ti_aggregator.cli -o ./output digest --fetch --format all
         env:
           PYTHONDONTWRITEBYTECODE: "1"
 
