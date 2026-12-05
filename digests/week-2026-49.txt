@@ -1,0 +1,212 @@
+Weekly Threat Landscape Digest - Week 49
+Reporting Period: November 28, 2026 - December 05, 2026
+
+Threat Landscape
+
+1. Hackers Target Acronis Backup Plugin for cPanel and WHM in Active Exploitation Campaign
+   CVEs: CVE-2026-87887
+   Source: The Hacker News
+   Reference: https://thehackernews.com/2026/12/hackers-target-acronis-backup-plugin.html
+
+2. Start with exposure: a BOD 26-04 compliance playbook for federal agencies
+   CVEs: CVE-2026-109618, CVE-2026-109619, CVE-2026-114938
+   Source: Tenable
+   Reference: https://www.tenable.com/blog/start-with-exposure-a-bod-26-04-compliance-playbook-for-federal-agencies
+
+3. Untrusted Email to Browser Authority: Calendar Forgery and Stored XSS in Zimbra (Part 2)
+   CVEs: CVE-2026-137843, CVE-2026-50054, CVE-2026-50055, CVE-2026-73571, CVE-2026-93627, CVE-2026-93628, CVE-2026-93629, CVE-2026-93641, CVE-2026-93642, CVE-2026-93647, CVE-2026-93648
+   Source: Rapid7
+   Reference: https://www.rapid7.com/blog/post/ve-calendar-forgery-and-stored-xss-in-zimbra-part-2
+
+4. 30th November – Threat Intelligence Report
+   CVEs: CVE-2026-120705, CVE-2026-123903, CVE-2026-129243, CVE-2026-134624, CVE-2026-76466
+   Source: Check Point Research
+   Reference: https://research.checkpoint.com/2026/30th-november-threat-intelligence-report/
+
+5. CVE-2026-144497 Chaptarr before 0.9.999 DNS Rebinding Authentication Bypass via Missing Host Validation
+   CVEs: CVE-2026-144497
+   Source: Vulners
+   Reference: https://vulners.com/cvelist/CVELIST:CVE-2026-144497?utm_source=rss&utm_medium=rss&utm_campaign=rss
+
+6. Critical JetBrains TeamCity flaw exploited to hijack build agents
+   CVEs: CVE-2026-136858
+   Source: BleepingComputer
+   Reference: https://www.bleepingcomputer.com/news/security/critical-jetbrains-teamcity-flaw-exploited-to-hijack-build-agents/
+
+7. USN-9525-1: YubiKey Validation Server vulnerabilities
+   CVEs: CVE-2020-10184, CVE-2020-10185
+   Source: Ubuntu Security Notices
+   Reference: https://ubuntu.com/security/notices/USN-9525-1
+
+8. USN-9522-1: TCPDF vulnerabilities
+   CVEs: CVE-2024-22640, CVE-2024-22641, CVE-2024-32489, CVE-2024-51058, CVE-2024-56519, CVE-2024-56520, CVE-2024-56522, CVE-2024-56527
+   Source: Ubuntu Security Notices
+   Reference: https://ubuntu.com/security/notices/USN-9522-1
+
+9. CVE-2026-133300 Azure Center for SAP Solutions Remote Code Execution Vulnerability
+   CVEs: CVE-2026-133300
+   Source: Microsoft MSRC
+   Reference: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-133300
+
+10. CVE-2026-112732 Microsoft Office Visio Remote Code Execution Vulnerability
+   CVEs: CVE-2026-112732
+   Source: Microsoft MSRC
+   Reference: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-112732
+
+11. CVE-2026-125958: N-able N-central Privilege Escalation via Unsigned Upgrade Packages
+   CVEs: CVE-2026-125958, CVE-2026-129271, CVE-2026-86206, CVE-2026-86207
+   Source: Rapid7
+   Reference: https://www.rapid7.com/blog/post/ve-cve-2026-125958-n-able-n-central-privilege-escalation-via-unsigned-upgrade-packages
+
+12. CVE-2026-145483 GPAC through 26.07.0 Type Confusion in ils2d_check_changes
+   CVEs: CVE-2026-145483
+   Source: Vulners
+   Reference: https://vulners.com/cve/CVE-2026-145483?utm_source=rss&utm_medium=rss&utm_campaign=rss
+
+13. CVE-2026-145484 GPAC through 26.07.0 Heap Buffer Overflow via stbl_AddCTS
+   CVEs: CVE-2026-145484
+   Source: Vulners
+   Reference: https://vulners.com/cve/CVE-2026-145484?utm_source=rss&utm_medium=rss&utm_campaign=rss
+
+14. CVE-2026-145485 GPAC through 26.07.0 Type Confusion in PointSet2D_Draw
+   CVEs: CVE-2026-145485
+   Source: Vulners
+   Reference: https://vulners.com/cve/CVE-2026-145485?utm_source=rss&utm_medium=rss&utm_campaign=rss
+
+15. CVE-2026-145486 GPAC through 26.07.0 NULL Pointer Dereference in gf_vrml_node_clone
+   CVEs: CVE-2026-145486
+   Source: Vulners
+   Reference: https://vulners.com/cvelist/CVELIST:CVE-2026-145486?utm_source=rss&utm_medium=rss&utm_campaign=rss
+
+16. USN-9519-1: Scilab vulnerabilities
+   CVEs: CVE-2021-30485, CVE-2021-31229, CVE-2021-31347, CVE-2021-31348, CVE-2021-31598
+   Source: Ubuntu Security Notices
+   Reference: https://ubuntu.com/security/notices/USN-9519-1
+
+17. USN-9520-1: Smb4K vulnerabilities
+   CVEs: CVE-2017-8849, CVE-2025-66002, CVE-2025-66003
+   Source: Ubuntu Security Notices
+   Reference: https://ubuntu.com/security/notices/USN-9520-1
+
+18. USN-9523-1: Bootstrap vulnerabilities
+   CVEs: CVE-2018-14040, CVE-2025-1647
+   Source: Ubuntu Security Notices
+   Reference: https://ubuntu.com/security/notices/USN-9523-1
+
+19. CVE-2026-139934 Azure API Management Elevation of Privilege Vulnerability
+   CVEs: CVE-2026-139934
+   Source: Microsoft MSRC
+   Reference: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-139934
+
+20. CVE-2026-118743 Microsoft Copilot Elevation of Privilege Vulnerability
+   CVEs: CVE-2026-118743
+   Source: Microsoft MSRC
+   Reference: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-118743
+
+21. CVE-2026-69515 Azure Portal Elevation of Privilege Vulnerability
+   CVEs: CVE-2026-69515
+   Source: Microsoft MSRC
+   Reference: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-69515
+
+22. December 2026 Patch Tuesday forecast: Patch without unexpected downtime
+   CVEs: CVE-2026-124194
+   Source: Help Net Security
+   Reference: https://www.helpnetsecurity.com/2026/12/04/december-2026-patch-tuesday-forecast/
+
+23. Critical 21-Year-Old Linux Kernel Flaw Lets Attackers Bypass Firewalls with Crafted IPv6 Packets
+   CVEs: CVE-2026-139281
+   Source: The Hacker News
+   Reference: https://thehackernews.com/2026/12/critical-21-year-old-linux-kernel-flaw.html
+
+24. Critical vBulletin Flaw Gets Public Exploit for Unauthenticated Remote Code Execution
+   CVEs: CVE-2026-137330
+   Source: The Hacker News
+   Reference: https://thehackernews.com/2026/12/critical-vbulletin-flaw-gets-public.html
+
+25. OpenEMR healthcare software bugs exploited for credential theft
+   Source: BleepingComputer
+   Reference: https://www.bleepingcomputer.com/news/security/openemr-healthcare-software-bugs-exploited-for-credential-theft/
+
+26. Patches Take Weeks, Here's What to Do Until Then
+   Source: The Hacker News
+   Reference: https://thehackernews.com/2026/12/patches-take-weeks-heres-what-to-do.html
+
+27. Cybersecurity Predictions for 2027: Speed and Proof Redefine Cyber Risk
+   Source: Qualys
+   Reference: https://blog.qualys.com/product-tech/2026/12/02/cybersecurity-predictions-2027-speed-and-proof
+
+28. ARTEX AI-Driven Supply Chain Attacks
+   Source: FortiGuard Threat Signal
+   Reference: https://fortiguard.fortinet.com/threat-signal-report/6688
+
+29. AI hacking frameworks are speeding up cyberattacks in every corner of the world
+   Source: CyberScoop
+   Reference: https://cyberscoop.com/cisa-guide-agentic-offensive-frameworks-ai-cyberattacks/
+
+30. Bipartisan lawmakers press ID verification companies on Nexus breach
+   Source: CyberScoop
+   Reference: https://cyberscoop.com/bipartisan-lawmakers-press-id-verification-companies-on-nexus-breach/
+
+31. Apparent Azerbaijan government-linked hackers target political prisoners’ spouses, think tank with malware
+   Source: CyberScoop
+   Reference: https://cyberscoop.com/azerbaijani-hackers-protopterus-malware-political-prisoners/
+
+32. Alert No. 860 of 2026 - Critical WP Rocket Remote Code Execution Vulnerability Under Active Exploitation
+   Source: ADGM
+   Reference: http://www.w3.org/1999/02/22-rdf-syntax-ns#
+
+33. Defending against ARTEX with Microsoft Perception
+   Source: Microsoft Security Blog
+   Reference: https://www.microsoft.com/en-us/security/blog/2026/11/29/defending-against-artex-with-microsoft-perception/
+
+34. Millions of PLCs At Risk From 40 New CODESYS Bugs
+   Source: Dark Reading
+   Reference: https://www.darkreading.com/ics-ot-security/millions-plcs-risk-40-codesys-bugs
+
+35. Attackers move swiftly to exploit flaws in OpenEMR, open-source tool that serves 200 million patients
+   Source: CyberScoop
+   Reference: https://cyberscoop.com/openemr-vulnerabilities-exploited-vulncheck-cisa-kev/
+
+36. NIST mulls more ‘aggressive’ timeline on PQC migration as Google phases out older forms of encryption
+   Source: CyberScoop
+   Reference: https://cyberscoop.com/nist-post-quantum-encryption-standards-deprecation-timeline/
+
+37. Hackers now exploiting critical Veeam flaws patched in August
+   Source: BleepingComputer
+   Reference: https://www.bleepingcomputer.com/news/security/hackers-now-exploiting-critical-veeam-flaws-patched-in-august/
+
+38. Hackers exploit new Acronis Backup vulnerability in the wild
+   Source: BleepingComputer
+   Reference: https://www.bleepingcomputer.com/news/security/acronis-warns-of-new-backup-plugin-flaw-exploited-in-attacks/
+
+39. New Unpatched Zimbra Flaw Lets Hackers Keep Mailbox Access Even After Password Resets
+   Source: The Hacker News
+   Reference: https://thehackernews.com/2026/12/new-unpatched-zimbra-flaw-lets-hackers.html
+
+40. Assess your post-quantum readiness with Tenable One
+   Source: Tenable
+   Reference: https://www.tenable.com/blog/assess-your-post-quantum-readiness-with-tenable-one
+
+41. Critical 21-year-old Linux flaw lets hackers bypass IPv6 firewall rules
+   Source: BleepingComputer
+   Reference: https://www.bleepingcomputer.com/news/security/critical-21-year-old-linux-flaw-lets-hackers-bypass-firewall-rules/
+
+AI SOC
+
+1. What’s new in Microsoft Security: December 2026
+   Source: Microsoft Security Blog
+   Reference: https://www.microsoft.com/en-us/security/blog/2026/12/03/whats-new-in-microsoft-security-december-2026/
+
+2. Microsoft named a Leader in the first-ever Gartner® Magic Quadrant™ for Integrated Security Operations Center Systems
+   Source: Microsoft Security Blog
+   Reference: https://www.microsoft.com/en-us/security/blog/2026/12/01/microsoft-named-a-leader-in-the-first-ever-gartner-magic-quadrant-for-integrated-security-operations-center-systems/
+
+AI Threat Landscape
+
+1. Threat actors use AI-assisted framework to target Linux systems
+   Source: Microsoft Security Blog
+   Reference: https://www.microsoft.com/en-us/security/blog/2026/12/01/threat-actors-use-ai-assisted-framework-to-target-linux-systems-cyberstrike/
+
+2. Wiz Green Agent is now generally available: Remediate risks at AI speed
+   Source: Wiz Research
+   Reference: https://www.wiz.io/blog/wiz-green-agent-generally-available
