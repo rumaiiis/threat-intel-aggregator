@@ -1,0 +1,257 @@
+Weekly Threat Landscape Digest - Week 50
+Reporting Period: December 05, 2026 - December 12, 2026
+
+Threat Landscape
+
+1. Hackers Exploit Critical Vite Flaw to Deploy Havoc via Shellcode Hidden in Battery Chemistry Data
+   CVEs: CVE-2026-140097
+   Source: The Hacker News
+   Reference: https://thehackernews.com/2026/12/hackers-exploit-critical-vite-flaw-to.html
+
+2. Hackers Begin Probing Microsoft IIS2Bleed Flaw as NemesIIS Attacks Hit Over 3,200 Servers
+   CVEs: CVE-2026-145705
+   Source: The Hacker News
+   Reference: https://thehackernews.com/2026/12/hackers-begin-probing-microsoft.html
+
+3. pgAdmin 4 Discloses 14 Security Flaws, Including Critical Login Bypass and Code Execution Risks
+   CVEs: CVE-2024-4215, CVE-2026-145782, CVE-2026-145783, CVE-2026-145784, CVE-2026-145785, CVE-2026-145786, CVE-2026-145787, CVE-2026-145788, CVE-2026-145789, CVE-2026-145790, CVE-2026-145791, CVE-2026-145792, CVE-2026-145793, CVE-2026-145794, CVE-2026-145795
+   Source: Cybersecurity News
+   Reference: https://cybersecuritynews.com/pgadmin-4/
+
+4. Critical Citrix NetScaler Console Flaws Could Let Hackers Execute Code and Gain Root Access
+   CVEs: CVE-2026-141122, CVE-2026-141123
+   Source: Cybersecurity News
+   Reference: https://cybersecuritynews.com/critical-citrix-netscaler-console-flaws/
+
+5. Patch Tuesday - December 2026
+   CVEs: CVE-2026-135312, CVE-2026-139934, CVE-2026-145693, CVE-2026-20961
+   Source: Rapid7
+   Reference: https://www.rapid7.com/blog/post/em-patch-tuesday-december-2026
+
+6. 7th December– Threat Intelligence Report
+   CVEs: CVE-2026-125812, CVE-2026-136858, CVE-2026-137285, CVE-2026-137286
+   Source: Check Point Research
+   Reference: https://research.checkpoint.com/2026/7th-december-threat-intelligence-report/
+
+7. CVE-2026-150504 Wizarr 2025.7.5 before 2026.12.0 Authentication Bypass via /complete-2fa Passkey
+   CVEs: CVE-2026-150504
+   Source: Vulners
+   Reference: https://vulners.com/cve/CVE-2026-150504?utm_source=rss&utm_medium=rss&utm_campaign=rss
+
+8. CVE-2026-125590 Azure CLI Remote Code Execution Vulnerability
+   CVEs: CVE-2026-125590
+   Source: Microsoft MSRC
+   Reference: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-125590
+
+9. USN-9783-1: GNU patch vulnerabilities
+   CVEs: CVE-2026-56288, CVE-2026-56289
+   Source: Ubuntu Security Notices
+   Reference: https://ubuntu.com/security/notices/USN-9783-1
+
+10. Microsoft issues an emergency IIS patch two days after Patch Tuesday
+   CVEs: CVE-2026-105519
+   Source: CyberScoop
+   Reference: https://cyberscoop.com/microsoft-emergency-out-of-band-iis-patch-cve-2026-105519/
+
+11. USN-9785-1: Mbed TLS vulnerabilities
+   CVEs: CVE-2026-115489, CVE-2026-115490, CVE-2026-115491, CVE-2026-115493, CVE-2026-116375, CVE-2026-116462, CVE-2026-93776, CVE-2026-93833
+   Source: Ubuntu Security Notices
+   Reference: https://ubuntu.com/security/notices/USN-9785-1
+
+12. Critical Fortinet Flaw Allowing Unauthenticated Code Execution Under Active Exploitation
+   CVEs: CVE-2026-147577
+   Source: The Hacker News
+   Reference: https://thehackernews.com/2026/12/critical-fortinet-flaw-allowing.html
+
+13. Palo Alto Networks Warns of Exploited PAN-OS SAML Flaw That Can Disrupt Firewalls
+   CVEs: CVE-2026-0342
+   Source: The Hacker News
+   Reference: https://thehackernews.com/2026/12/palo-alto-networks-warns-of-exploited.html
+
+14. Breaking the Document-Service Boundary: SSRF and Remote Code Execution in Zimbra (Part 3)
+   CVEs: CVE-2026-93632, CVE-2026-93643, CVE-2026-93644, CVE-2026-93646
+   Source: Rapid7
+   Reference: https://www.rapid7.com/blog/post/ve-zimbra-document-service-ssrf-and-rce-part-3
+
+15. CVE-2026-150505 Cockpit CMS before 2.14.2 Unrestricted File Upload via Assets Extension Blocklist
+   CVEs: CVE-2026-150505
+   Source: Vulners
+   Reference: https://vulners.com/cve/CVE-2026-150505?utm_source=rss&utm_medium=rss&utm_campaign=rss
+
+16. CVE-2026-150506 Cockpit CMS before 2.14.2 Stored XSS via SVGSanitizer SMIL Animation Values
+   CVEs: CVE-2026-150506
+   Source: Vulners
+   Reference: https://vulners.com/cvelist/CVELIST:CVE-2026-150506?utm_source=rss&utm_medium=rss&utm_campaign=rss
+
+17. CVE-2026-150507 Leafmap 0.17.1 before 0.64.8 Insecure Deserialization via maxar_items Pickle Cache
+   CVEs: CVE-2026-150507
+   Source: Vulners
+   Reference: https://vulners.com/cve/CVE-2026-150507?utm_source=rss&utm_medium=rss&utm_campaign=rss
+
+18. CVE-2026-150508 RapidChat before 1.0.1 Information Exposure via Guest Conversation List Preview
+   CVEs: CVE-2026-150508
+   Source: Vulners
+   Reference: https://vulners.com/cve/CVE-2026-150508?utm_source=rss&utm_medium=rss&utm_campaign=rss
+
+19. CVE-2026-122187 Microsoft QUIC Spoofing Vulnerability
+   CVEs: CVE-2026-122187
+   Source: Microsoft MSRC
+   Reference: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-122187
+
+20. USN-9753-2: CUPS regression
+   CVEs: CVE-2026-105326, CVE-2026-107655, CVE-2026-107885, CVE-2026-107886, CVE-2026-107888, CVE-2026-107890, CVE-2026-118978, CVE-2026-27447, CVE-2026-34978, CVE-2026-34979, CVE-2026-34980, CVE-2026-39314, CVE-2026-39316, CVE-2026-41079, CVE-2026-55453, CVE-2026-55480, CVE-2026-61702, CVE-2026-87875
+   Source: Ubuntu Security Notices
+   Reference: https://ubuntu.com/security/notices/USN-9753-2
+
+21. USN-9784-1: Apache HTTP Server vulnerabilities
+   CVEs: CVE-2026-106165, CVE-2026-121991, CVE-2026-128881, CVE-2026-130807, CVE-2026-130902, CVE-2026-135118, CVE-2026-136280, CVE-2026-137827, CVE-2026-137884, CVE-2026-138782, CVE-2026-138785, CVE-2026-140065, CVE-2026-141404, CVE-2026-58577
+   Source: Ubuntu Security Notices
+   Reference: https://ubuntu.com/security/notices/USN-9784-1
+
+22. USN-9756-2: libXi vulnerabilities
+   CVEs: CVE-2026-109089, CVE-2026-109090, CVE-2026-93541, CVE-2026-93542, CVE-2026-93543, CVE-2026-93544, CVE-2026-93545, CVE-2026-94281, CVE-2026-94282
+   Source: Ubuntu Security Notices
+   Reference: https://ubuntu.com/security/notices/USN-9756-2
+
+23. CVE-2026-145713 Microsoft AutoUpdate (MAU) Elevation of Privilege Vulnerability
+   CVEs: CVE-2026-145713
+   Source: Microsoft MSRC
+   Reference: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145713
+
+24. Preventing Active NemesIIS (CVE-2026-142748) Exploitation with the Wiz Runtime Sensor
+   CVEs: CVE-2026-142748
+   Source: Wiz Research
+   Reference: https://www.wiz.io/blog/blocking-active-nemesiis-exploitation-with-the-wiz-sensor
+
+25. CVE-2023-50387 MITRE: CVE-2023-50387 DNSSEC verification complexity can be exploited to exhaust CPU resources and stall DNS resolvers
+   CVEs: CVE-2023-50387
+   Source: Microsoft MSRC
+   Reference: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2023-50387
+
+26. GitHub Confirms Hackers Stole 4,300 Internal Repos and Customer Information
+   Source: Cybersecurity News
+   Reference: https://cybersecuritynews.com/github-data-breach-customer/
+
+27. Powerful Spyware Hacked Thai Opposition Leader’s iPhone and Was Built to Survive Updates
+   Source: Cybersecurity News
+   Reference: https://cybersecuritynews.com/powerful-spyware/
+
+28. Critical Border Control Flaws Exposed Millions of Passports and Could Let Hackers Approve Visas
+   Source: Cybersecurity News
+   Reference: https://cybersecuritynews.com/critical-border-control-flaws/
+
+29. Cyber experts, Democrats accuse feds of being asleep at the wheel on AI hacks
+   Source: CyberScoop
+   Reference: https://cyberscoop.com/house-homeland-security-hearing-ai-enabled-hacking-cisa-critical-infrastructure/
+
+30. New Palo Alto Networks PAN-OS flaw actively targeted in attacks
+   Source: BleepingComputer
+   Reference: https://www.bleepingcomputer.com/news/security/new-palo-alto-networks-pan-os-flaw-actively-targeted-in-attacks/
+
+31. Top House Dem accuses FBI director of cover-up in NCIC breach, demands testimony
+   Source: CyberScoop
+   Reference: https://cyberscoop.com/jamie-raskin-accuses-kash-patel-fbi-ncic-breach-cover-up/
+
+32. Log4Shell 5 years later: What we learned, and what we’re still getting wrong
+   Source: Tenable
+   Reference: https://www.tenable.com/blog/log4shell-5-years-later-what-we-learned-and-what-were-still-getting-wrong
+
+33. Caspian Raven Targets Energy and Defense Across the Caucasus
+   Source: Check Point Research
+   Reference: https://research.checkpoint.com/2026/caspian-raven-targets-energy-and-defense-across-the-caucasus/
+
+34. Alert No. 878 of 2026 - Security Updates-Mozilla Firefox
+   Source: ADGM
+   Reference: http://www.w3.org/1999/02/22-rdf-syntax-ns#
+
+35. The Pre-Quantum Review: Seven Questions to Answer Before You Migrate
+   Source: Qualys
+   Reference: https://blog.qualys.com/qualys-insights/2026/12/07/the-pre-quantum-review-seven-questions-to-answer-before-you-migrate
+
+36. Unpatched critical orjson Python library flaws allow code execution
+   Source: BleepingComputer
+   Reference: https://www.bleepingcomputer.com/news/security/unpatched-critical-orjson-python-library-flaws-allow-code-execution/
+
+37. TuxCare Pulse flags new vulnerabilities in software teams have already shipped
+   Source: Help Net Security
+   Reference: https://www.helpnetsecurity.com/2026/12/11/tuxcare-pulse/
+
+38. Post-quantum Readiness Starts With Visibility: What Rapid7 Vulnerability Management Can Already Show You
+   Source: Rapid7
+   Reference: https://www.rapid7.com/blog/post/post-quantum-readiness-starts-with-visibility-what-rapid7-vulnerability-management-can-already-show-you
+
+39. Citrix Patches Six Critical NetScaler Flaws That Could Allow RCE and Authentication Bypass
+   Source: The Hacker News
+   Reference: https://thehackernews.com/2026/12/citrix-patches-six-critical-netscaler.html
+
+40. Researchers Trick Offensive AI Agents Into Playing Video Games
+   Source: Dark Reading
+   Reference: https://www.darkreading.com/cybersecurity-operations/researchers-trick-offensive-ai-agents-video-games
+
+41. Microsoft releases emergency patch for new IIS zero-day exploited in attacks
+   Source: BleepingComputer
+   Reference: https://www.bleepingcomputer.com/news/security/microsoft-releases-emergency-patch-for-new-iis-zero-day-exploited-in-attacks/
+
+42. Out-of-bound write
+   Source: FortiGuard Incident Response
+   Reference: https://fortiguard.fortinet.com/psirt/cvrf/FG-IR-26-281
+
+43. Authentication bypass in administrative interface
+   Source: FortiGuard Incident Response
+   Reference: https://fortiguard.fortinet.com/psirt/cvrf/FG-IR-26-290
+
+44. Incorrect comparison in clusterd
+   Source: FortiGuard Incident Response
+   Reference: https://fortiguard.fortinet.com/psirt/cvrf/FG-IR-26-293
+
+45. Concurrent execution using shared resource with improper synchronization in httpd
+   Source: FortiGuard Incident Response
+   Reference: https://fortiguard.fortinet.com/psirt/cvrf/FG-IR-26-292
+
+46. Missing release of memory after effective lifetime in iked
+   Source: FortiGuard Incident Response
+   Reference: https://fortiguard.fortinet.com/psirt/cvrf/FG-IR-26-291
+
+47. NSA Post-Quantum Cryptography Advisory
+   Source: FortiGuard Threat Signal
+   Reference: https://fortiguard.fortinet.com/threat-signal-report/6690
+
+48. CISA Adds Critical Azure API Flaw to KEV Catalog
+   Source: Dark Reading
+   Reference: https://www.darkreading.com/vulnerabilities-threats/cisa-adds-critical-azure-api-flaw-kev-catalog
+
+49. Don't wait for the patch: how to find your risk before vendor coverage arrives
+   Source: Tenable
+   Reference: https://www.tenable.com/blog/dont-wait-for-the-patch-to-find-your-risk
+
+50. Attackers Exploit Critical Microsoft Exchange Zero-Day Flaw
+   Source: Dark Reading
+   Reference: https://www.darkreading.com/vulnerabilities-threats/attackers-critical-microsoft-exchange-zero-day
+
+AI SOC
+
+1. From first alert to verified outcome: How to operationalize Microsoft Perception
+   Source: Microsoft Security Blog
+   Reference: https://techcommunity.microsoft.com/blog/perception-blog/from-first-alert-to-verified-outcome-how-to-operationalize-microsoft-perception/4580424
+
+AI Threat Landscape
+
+1. How critical infrastructure organizations can withstand, contain, and recover from AI-based threats
+   Source: Tenable
+   Reference: https://www.tenable.com/blog/securing-critical-infrastructure-agentic-ai-otcc-nist-cisa
+
+2. F5 warns of BIG-IP APM, AI security zero-days exploited in attacks
+   Source: BleepingComputer
+   Reference: https://www.bleepingcomputer.com/news/security/f5-patches-big-ip-apm-ai-security-flaws-exploited-as-zero-days/
+
+3. Zero Trust Is Not Enough for AI Security: How Agents Fail Together
+   Source: Check Point Research
+   Reference: https://research.checkpoint.com/2026/zero-trust-is-not-enough-for-ai-security-how-agents-fail-together/
+
+4. VERIMORPH AI security framework aims to make stolen credentials worthless in minutes
+   Source: Help Net Security
+   Reference: https://www.helpnetsecurity.com/2026/12/11/verimorph-ai-security-framework-stolen-api-keys/
+
+5. ClickFix campaign targets crypto users with AI coding agent
+   Source: Microsoft Security Blog
+   Reference: https://www.microsoft.com/en-us/security/blog/2026/12/08/clickfix-campaign-targets-crypto-users-with-ai-coding-agent/
