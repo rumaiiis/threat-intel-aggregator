@@ -1,0 +1,233 @@
+Weekly Threat Landscape Digest - Week 51
+Reporting Period: December 11, 2026 - December 18, 2026
+
+Threat Landscape
+
+1. CISA Warns of Three Actively Exploited Flaws Affecting Barracuda, Ping Identity and Drupal
+   CVEs: CVE-2026-133146, CVE-2026-151754, CVE-2026-154269
+   Source: Cybersecurity News
+   Reference: https://cybersecuritynews.com/cisa-warns-of-three-actively-exploited-flaws/
+
+2. Critical ServiceNow AI Platform Flaw Could Let Unauthenticated Hackers Execute Arbitrary Code
+   CVEs: CVE-2026-129922, CVE-2026-133518, CVE-2026-138442
+   Source: Cybersecurity News
+   Reference: https://cybersecuritynews.com/critical-servicenow-ai-platform-flaw/
+
+3. PHP December 2026 Security Release: Root Cause Analysis and Qualys Detection
+   CVEs: CVE-2024-8928, CVE-2026-128988, CVE-2026-150185, CVE-2026-150387, CVE-2026-150630, CVE-2026-150690, CVE-2026-150691, CVE-2026-150728, CVE-2026-150739, CVE-2026-151055, CVE-2026-151056, CVE-2026-151070, CVE-2026-151083, CVE-2026-151112, CVE-2026-151113
+   Source: Qualys
+   Reference: https://blog.qualys.com/product-tech/2026/12/18/php-december-2026-security-release-root-cause-analysis-and-qualys-detection
+
+4. CVE-2026-131524: Frequently asked questions about the Cisco Secure Firewall ASA and FTD VPN web server RCE vulnerability
+   CVEs: CVE-2025-20333, CVE-2025-20362, CVE-2026-131524, CVE-2026-131525, CVE-2026-131526, CVE-2026-131527, CVE-2026-131529, CVE-2026-20349, CVE-2026-76418
+   Source: Tenable
+   Reference: https://www.tenable.com/blog/cve-2026-131524-frequently-asked-questions-about-the-cisco-secure-firewall-asa-and-ftd-vpn-web
+
+5. VMware vCenter Directory Service Authentication Bypass
+   CVEs: CVE-2026-123903
+   Source: FortiGuard Threat Signal
+   Reference: https://fortiguard.fortinet.com/threat-signal-report/6716
+
+6. SonicWall Warns of Suspected Exploitation Attempts Targeting Critical SMA 1000 Vulnerability
+   CVEs: CVE-2026-152654
+   Source: The Hacker News
+   Reference: https://thehackernews.com/2026/12/sonicwall-warns-of-suspected.html
+
+7. Critical VMware Flaws Could Enable VM Escape and Arbitrary Code Execution on Hosts
+   CVEs: CVE-2026-149556
+   Source: The Hacker News
+   Reference: https://thehackernews.com/2026/12/four-critical-vmware-flaws-could-enable.html
+
+8. USN-9885-1: Samba vulnerabilities
+   CVEs: CVE-2016-2124, CVE-2018-14628, CVE-2019-14902, CVE-2019-14907, CVE-2020-25722, CVE-2021-3670, CVE-2021-3671, CVE-2021-43566, CVE-2022-1615, CVE-2022-2127, CVE-2022-32742, CVE-2022-32744, CVE-2023-0922, CVE-2023-4091, CVE-2023-4154, CVE-2023-42669, CVE-2026-110538, CVE-2026-120375, CVE-2026-120378, CVE-2026-120972, CVE-2026-125627, CVE-2026-125628, CVE-2026-125632, CVE-2026-125636, CVE-2026-126983, CVE-2026-135111, CVE-2026-135112, CVE-2026-135113, CVE-2026-135115, CVE-2026-142144, CVE-2026-142145, CVE-2026-142146, CVE-2026-142147, CVE-2026-142149, CVE-2026-151236, CVE-2026-154252, CVE-2026-154253, CVE-2026-154254, CVE-2026-15779, CVE-2026-58216, CVE-2026-58218, CVE-2026-58221, CVE-2026-58222, CVE-2026-58224, CVE-2026-6949
+   Source: Ubuntu Security Notices
+   Reference: https://ubuntu.com/security/notices/USN-9885-1
+
+9. USN-9884-1: Perl vulnerabilities
+   CVEs: CVE-2017-20230, CVE-2025-40909, CVE-2026-139841, CVE-2026-139842, CVE-2026-139843, CVE-2026-139845, CVE-2026-148636, CVE-2026-151128, CVE-2026-151129, CVE-2026-15534, CVE-2026-40558
+   Source: Ubuntu Security Notices
+   Reference: https://ubuntu.com/security/notices/USN-9884-1
+
+10. How Project Hyenas found a missing reference in ksmbd
+   CVEs: CVE-2026-89788
+   Source: Microsoft Security Blog
+   Reference: https://www.microsoft.com/en-us/security/blog/2026/12/17/hyenas-found-missing-reference-ksmbd/
+
+11. USN-9879-1: Qt vulnerabilities
+   CVEs: CVE-2025-30348, CVE-2026-103645, CVE-2026-105946, CVE-2026-107479, CVE-2026-11573, CVE-2026-116337, CVE-2026-131915, CVE-2026-15037, CVE-2026-19248, CVE-2026-78253, CVE-2026-82292, CVE-2026-9499
+   Source: Ubuntu Security Notices
+   Reference: https://ubuntu.com/security/notices/USN-9879-1
+
+12. Four Roads to Root: Local Privilege Escalation in Zimbra (Part 4)
+   CVEs: CVE-2026-50056, CVE-2026-50057, CVE-2026-73571, CVE-2026-93640, CVE-2026-93643, CVE-2026-93645, CVE-2026-93647
+   Source: Rapid7
+   Reference: https://www.rapid7.com/blog/post/ve-zimbra-privilege-escalation-and-email-to-root-part-4
+
+13. Oracle Critical Security Patch Update, December 2026 Review
+   CVEs: CVE-2026-127566, CVE-2026-47890, CVE-2026-65905
+   Source: Qualys
+   Reference: https://blog.qualys.com/vulnerabilities-threat-research/2026/12/16/oracle-critical-security-patch-update-december-2026-review
+
+14. Oracle24Shell (CVE-2026-127507): Frequently asked questions about remote code execution vulnerability in Oracle Database
+   CVEs: CVE-2026-127506, CVE-2026-127507, CVE-2026-127508
+   Source: Tenable
+   Reference: https://www.tenable.com/blog/oracle24shell-cve-2026-127507-frequently-asked-questions-about-remote-code-execution
+
+15. USN-9886-1: curl vulnerabilities
+   CVEs: CVE-2026-111480, CVE-2026-111481, CVE-2026-111482, CVE-2026-111878, CVE-2026-111950, CVE-2026-111951, CVE-2026-111952, CVE-2026-111954, CVE-2026-124333, CVE-2026-124334, CVE-2026-125700, CVE-2026-8926
+   Source: Ubuntu Security Notices
+   Reference: https://ubuntu.com/security/notices/USN-9886-1
+
+16. CVE-2026-122186 Microsoft Dataverse Elevation of Privilege Vulnerability
+   CVEs: CVE-2026-122186
+   Source: Microsoft MSRC
+   Reference: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-122186
+
+17. CVE-2026-124132 M365 Copilot Information Disclosure Vulnerability
+   CVEs: CVE-2026-124132
+   Source: Microsoft MSRC
+   Reference: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-124132
+
+18. CVE-2026-109489 Microsoft Entra ID Elevation of Privilege Vulnerability
+   CVEs: CVE-2026-109489
+   Source: Microsoft MSRC
+   Reference: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-109489
+
+19. CVE-2026-116716 Azure AI Foundry Information Disclosure Vulnerability
+   CVEs: CVE-2026-116716
+   Source: Microsoft MSRC
+   Reference: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-116716
+
+20. SSHole password authentication bypass (CVE-2026-123158)
+   CVEs: CVE-2026-123158
+   Source: FortiGuard Incident Response
+   Reference: https://fortiguard.fortinet.com/psirt/cvrf/FG-IR-26-297
+
+21. Preventing Active NemesIIS (CVE-2026-142748) Exploitation with the Wiz Runtime Sensor
+   CVEs: CVE-2026-142748
+   Source: Wiz Research
+   Reference: https://www.wiz.io/blog/blocking-active-nemesiis-exploitation-with-the-wiz-sensor
+
+22. Top 10 Best Data Security Posture Management (DSPM) Tools in 2027
+   Source: Cybersecurity News
+   Reference: https://cybersecuritynews.com/best-dspm-tools/
+
+23. AI-Powered Cyberattacks Could Disrupt US Banks and Threaten the Financial System
+   Source: Cybersecurity News
+   Reference: https://cybersecuritynews.com/ai-powered-cyberattacks-on-us-banks/
+
+24. Windows 11 Update Fails at 99%, Microsoft Says Some PCs May Need a Windows Reinstall
+   Source: Cybersecurity News
+   Reference: https://cybersecuritynews.com/windows-11-update-fails/
+
+25. Alert No. 903 of 2026 - Actively Exploited Critical Vulnerability and Multiple SSL VPN Vulnerabilities in Cisco Secure Firewall Products
+   Source: ADGM
+   Reference: http://www.w3.org/1999/02/22-rdf-syntax-ns#
+
+26. Google debuts Titanium, a restricted-access AI model for cyber defense
+   Source: CyberScoop
+   Reference: https://cyberscoop.com/google-debuts-gemini-titanium-ai-cyber-defense-fairwind-beacon/
+
+27. Com-linked extortion group shows signs of using ARTEX
+   Source: CyberScoop
+   Reference: https://cyberscoop.com/unit-42-com-extortion-group-inception-artex-ai-framework/
+
+28. Why Qualys Scored Highest in All Categories in the 2026 GigaOm Radar for Patch Management
+   Source: Qualys
+   Reference: https://blog.qualys.com/qualys-insights/2026/12/15/gigaom-named-qualys-patch-management-leader-again
+
+29. Hong Kong Data Breaches: What the 2026 Wave Teaches About API Security
+   Source: Qualys
+   Reference: https://blog.qualys.com/product-tech/2026/12/15/hong-kong-data-breaches-2026-api-security
+
+30. US Government Agencies Hit by AI-Driven NemesIIS Attacks
+   Source: Dark Reading
+   Reference: https://www.darkreading.com/cyberattacks-data-breaches/us-government-agencies-hit-nemesiis-attacks
+
+31. NSPM-19: What Security Leaders at Federal Agencies Need to Know
+   Source: Qualys
+   Reference: https://blog.qualys.com/product-tech/2026/12/14/nspm-19-what-security-leaders-at-federal-agencies-need-to-know
+
+32. Angie Web Server Buffer Overflow DoS
+   Source: Vulners
+   Reference: https://vulners.com/bdu_fstec/BDU:2026-23053?utm_source=rss&utm_medium=rss&utm_campaign=rss
+
+33. DrWeb Antivirus Library RCE
+   Source: Vulners
+   Reference: https://vulners.com/bdu_fstec/BDU:2026-22219?utm_source=rss&utm_medium=rss&utm_campaign=rss
+
+34. PgBouncer handle_auth_query_response Data Compromise
+   Source: Vulners
+   Reference: https://vulners.com/bdu_fstec/BDU:2026-20724?utm_source=rss&utm_medium=rss&utm_campaign=rss
+
+35. Kaspersky Lab Buffer Overflow DoS
+   Source: Vulners
+   Reference: https://vulners.com/bdu_fstec/BDU:2026-20603?utm_source=rss&utm_medium=rss&utm_campaign=rss
+
+36. Android Framework DoS
+   Source: Vulners
+   Reference: https://vulners.com/bdu_fstec/BDU:2026-20503?utm_source=rss&utm_medium=rss&utm_campaign=rss
+
+37. New Barracuda ESG vulnerability exploited in zero-day attacks
+   Source: BleepingComputer
+   Reference: https://www.bleepingcomputer.com/news/security/barracuda-patches-security-gateway-zero-day-exploited-in-attacks/
+
+38. SonicWall warns of critical SMA1000 flaw targeted in attacks
+   Source: BleepingComputer
+   Reference: https://www.bleepingcomputer.com/news/security/sonicwall-warns-of-critical-sma1000-flaw-targeted-in-attacks/
+
+39. USN-9882-1: ldb vulnerability
+   Source: Ubuntu Security Notices
+   Reference: https://ubuntu.com/security/notices/USN-9882-1
+
+40. PHP fixes two critical RCE flaws in Apache mod_php
+   Source: BleepingComputer
+   Reference: https://www.bleepingcomputer.com/news/security/php-fixes-two-critical-rce-flaws-in-apache-mod-php/
+
+41. Hackers now exploit max-severity SAP NetWeaver flaw in attacks
+   Source: BleepingComputer
+   Reference: https://www.bleepingcomputer.com/news/security/hackers-now-exploit-max-severity-sap-netweaver-flaw-in-attacks/
+
+42. Your data, your models, your terms: Tenable’s commitment to AI sovereignty
+   Source: Tenable
+   Reference: https://www.tenable.com/blog/tenable-commitment-to-ai-sovereignty
+
+43. When Attackers Move at Machine Speed: 7 Predictions for Cybersecurity in 2027
+   Source: The Hacker News
+   Reference: https://thehackernews.com/2026/12/when-attackers-move-at-machine-speed-7.html
+
+44. Drupal Warns of Actively Exploited Critical JSON:API Flaw That Can Expose Restricted Data
+   Source: The Hacker News
+   Reference: https://thehackernews.com/2026/12/drupal-warns-of-actively-exploited.html
+
+45. Why sustainable speed, not machine speed, should be IT security’s goal
+   Source: Red Hat Security
+   Reference: https://www.redhat.com/en/blog/why-sustainable-speed-not-machine-speed-should-be-it-securitys-goal
+
+46. Oracle December 2026 Critical Security Patch Update Addresses 281 CVEs
+   Source: Tenable
+   Reference: https://www.tenable.com/blog/oracle-december-2026-critical-security-patch-update-addresses-281-cves
+
+AI SOC
+
+1. Supercharge your security program with open-source agentic AI: Meet the winners of the 2026 Agentic Cyber Awards
+   Source: Tenable
+   Reference: https://www.tenable.com/blog/meet-the-2026-agentic-cyber-award-winners
+
+2. Agentic offensive framework used in software supply chain attack affecting hundreds
+   Source: Microsoft Security Blog
+   Reference: https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/
+
+AI Threat Landscape
+
+1. Test AI Systems from msfconsole: Metasploit Meets NVIDIA garak
+   Source: Rapid7
+   Reference: https://www.rapid7.com/blog/post/ai-test-systems-from-metasploit-msfconsole-nvidia-garak
+
+2. Microsoft named an Overall Leader in the KuppingerCole Analysts Leadership Compass AI-SPM 2026
+   Source: Microsoft Security Blog
+   Reference: https://www.microsoft.com/en-us/security/blog/2026/12/15/microsoft-named-an-overall-leader-in-the-kuppingercole-analysts-leadership-compass-ai-spm-2026/
+
+3. Fiorano AI Shield detects malicious requests before they reach critical business systems
+   Source: Help Net Security
+   Reference: https://www.helpnetsecurity.com/2026/12/18/fiorano-ai-shield/
